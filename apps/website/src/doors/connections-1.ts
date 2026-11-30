@@ -1,4 +1,4 @@
-import type { ConnectionsDoor } from "./types";
+import type { ConnectionsContent } from "../puzzles/connections/types";
 
 export default {
   type: "connections",
@@ -39,4 +39,4 @@ export default {
       { color: "purple", title: "Git på norsk", words: ["GREN", "GAFFEL", "TRE", "MERKELAPP"] },
     ],
   },
-} satisfies ConnectionsDoor;
+} satisfies ConnectionsContent;

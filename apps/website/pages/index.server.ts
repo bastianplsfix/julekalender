@@ -7,7 +7,7 @@ import { doorContent } from "../src/doors";
 export type Props = InferProps<typeof loader>;
 
 export const loader = defineHandler((c) => {
-  const now = requestTime(c.req.url);
+  const now = requestTime(c.req.raw);
   const today = todayInDecember(now);
 
   return {

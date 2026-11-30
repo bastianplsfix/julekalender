@@ -5,6 +5,7 @@ import { loader as doorLoader } from "../pages/luke/[dag].server";
 import type { Props as DoorProps } from "../pages/luke/[dag].server";
 import { POST as guessHandler } from "../routes/api/luke/[dag]/gjett";
 import luke01 from "../src/doors/luke-01";
+import luke02 from "../src/doors/luke-02";
 import { at, fakeContext } from "./context";
 
 const ANSWER = luke01.answer.title;
@@ -43,7 +44,7 @@ describe("lukesiden", () => {
     for (const time of ["2026-12-01T10:00", "2026-12-01T15:00", "2026-12-24T12:00"]) {
       at(time);
       const result = await loadDoor("1");
-      expect(result).toMatchObject({ status: "open", answer: null, answerPending: false });
+      expect(result).toMatchObject({ status: "open", refreshAt: null });
       expect(result).toHaveProperty(
         "puzzle.frames",
         luke01.frames.map((_key, index) => `/api/luke/1/bilder/${index + 1}`),
@@ -102,10 +103,49 @@ describe("gjett-API-et", () => {
     expect(await guess("1", { guess: 42 })).toEqual({ correct: false, answer: null });
   });
 
-  it("gir 404 for luker som ikke er bildegåter", async () => {
-    at("2026-12-02T10:00");
-    const result = await guess("2", { guess: "noe", last: true });
+  it("gir 404 for luker uten oppgave", async () => {
+    at("2026-12-03T10:00");
+    const result = await guess("3", { guess: "noe", last: true });
     expect((result as Response).status).toBe(404);
+  });
+});
+
+describe("spørsmål i luke 2", () => {
+  const ANSWER_2 = luke02.answer.title;
+
+  it("sender spørsmålet uten fasit, og henter siden på nytt når fasiten kommer", async () => {
+    at("2026-12-02T10:00");
+    const result = await loadDoor("2");
+    expect(result).toMatchObject({
+      status: "open",
+      puzzle: { type: "question", question: luke02.question, answer: null },
+    });
+    expect((result as DoorProps & { refreshAt: Date }).refreshAt.toISOString()).toBe(
+      "2026-12-02T14:00:00.000Z",
+    );
+    expect(JSON.stringify(result)).not.toContain(ANSWER_2);
+  });
+
+  it("viser fasiten fra klokka 15:00", async () => {
+    at("2026-12-02T15:00");
+    expect(await loadDoor("2")).toMatchObject({ puzzle: { answer: ANSWER_2 }, refreshAt: null });
+  });
+
+  it("sjekker svaret, og gir det bare ved riktig gjett", async () => {
+    at("2026-12-02T10:00");
+    expect(await guess("2", { guess: "Paris", last: true })).toEqual({
+      correct: false,
+      answer: null,
+    });
+    expect(await guess("2", { guess: ANSWER_2.toLowerCase() })).toEqual({
+      correct: true,
+      answer: ANSWER_2,
+    });
+  });
+
+  it("svarer ikke før luken åpner", async () => {
+    at("2026-12-02T09:59");
+    expect(((await guess("2", { guess: ANSWER_2 })) as Response).status).toBe(404);
   });
 });
 
