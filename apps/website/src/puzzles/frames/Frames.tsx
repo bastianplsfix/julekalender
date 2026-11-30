@@ -61,7 +61,12 @@ export function Frames({ day, storageKey, puzzle }: PuzzleProps<PublicFrames>) {
     setPending(true);
     try {
       const result = await submitGuess<GuessResult>(day, { guess, last });
-      record({ text: guess, correct: result.correct }, result.answer);
+      // Hopp over er aldri et riktig svar, og viser ikke fasiten før siste forsøk.
+      const skipped = guess.length === 0;
+      record(
+        { text: guess, correct: skipped ? false : result.correct },
+        skipped && !last ? null : result.answer,
+      );
     } catch {
       setMessage("Klarte ikke å sjekke svaret. Prøv igjen.");
     } finally {

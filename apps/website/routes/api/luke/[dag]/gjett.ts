@@ -42,9 +42,16 @@ async function recordAttempt(
   const finished =
     existing?.solved === true || (limit !== undefined && (existing?.attempts ?? 0) >= limit);
   if (finished) {
-    const closed = checkGuess(open.content, { guess: "", last: true });
+    // Et hopp er ikke et svar. Det skal verken løse oppgaven på nytt eller vise fasiten.
+    if (skipped(input)) return { correct: false, answer: null };
+    const closed = checkGuess(open.content, {
+      ...input,
+      // Fasiten vises når forsøkene er brukt opp. En luke som allerede er løst,
+      // svarer bare på det nye gjettet og later ikke som at et feil svar var riktig.
+      last: existing?.solved !== true,
+    });
     if (!closed) return undefined;
-    return existing?.solved === true ? { ...closed, correct: true } : closed;
+    return closed;
   }
 
   // Fasiten er allerede synlig, så flere forsøk endrer ikke poengsummen.
@@ -69,4 +76,14 @@ async function recordAttempt(
 
 function isCorrect(result: object): boolean {
   return "correct" in result && result.correct === true;
+}
+
+/** Tomt felt, som «Hopp over» i bildegåten. */
+function skipped(input: Record<string, unknown>): boolean {
+  const guess = typeof input.guess === "string" ? input.guess.trim() : "";
+  if (guess) return false;
+  return (
+    !Array.isArray(input.parts) ||
+    input.parts.every((part) => typeof part !== "string" || !part.trim())
+  );
 }

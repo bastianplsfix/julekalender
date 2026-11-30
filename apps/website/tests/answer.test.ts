@@ -37,6 +37,16 @@ describe("isCorrectGuess", () => {
     expect(isCorrectGuess("Blåfjell", { title: "Jul i Blåfjell" })).toBe(false);
   });
 
+  it("godtar ett tastefeil, men ikke et annet ord", () => {
+    const film = { title: "Bad Grandpa" };
+    expect(isCorrectGuess("bad granpa", film)).toBe(true);
+    expect(isCorrectGuess("bad grandpaa", film)).toBe(true);
+    expect(isCorrectGuess("bad grnadpa", film)).toBe(true);
+    expect(isCorrectGuess("bad grampa", film)).toBe(false);
+    expect(isCorrectGuess("bad grandma", film)).toBe(false);
+    expect(isCorrectGuess("grandpa", film)).toBe(false);
+  });
+
   it("avviser feil og tomme svar", () => {
     expect(isCorrectGuess("Hjem", answer)).toBe(false);
     expect(isCorrectGuess("", answer)).toBe(false);

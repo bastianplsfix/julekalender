@@ -9,12 +9,36 @@ export interface Answer {
 /**
  * Sammenligner et gjett med svaret. Store og små bokstaver, tegnsetting,
  * mellomrom, æøå og et årstall bak tittelen spiller ingen rolle, så
- * «Hjem alene (1990)» og «hjemalene» regnes som det samme.
+ * «Hjem alene (1990)» og «hjemalene» regnes som det samme. Ett tastefeil
+ * godtas også: en bokstav for mye, for lite, eller to nabo-bokstaver byttet om.
  */
 export function isCorrectGuess(guess: string, answer: Answer): boolean {
   const normalized = normalize(guess);
   if (!normalized) return false;
-  return candidates(answer).some((candidate) => normalize(candidate) === normalized);
+  return candidates(answer).some((candidate) => oneTypoApart(normalized, normalize(candidate)));
+}
+
+/** Lik, eller nøyaktig ett innskudd, én sletting eller ett bytte av to nabo-bokstaver. */
+function oneTypoApart(guess: string, answer: string): boolean {
+  if (guess === answer) return true;
+  const diff = guess.length - answer.length;
+  if (diff === 0) return oneSwap(guess, answer);
+  if (Math.abs(diff) !== 1) return false;
+  const [shorter, longer] = diff < 0 ? [guess, answer] : [answer, guess];
+  let index = 0;
+  while (index < shorter.length && shorter[index] === longer[index]) index++;
+  return shorter.slice(index) === longer.slice(index + 1);
+}
+
+function oneSwap(guess: string, answer: string): boolean {
+  let index = 0;
+  while (index < guess.length && guess[index] === answer[index]) index++;
+  if (index >= guess.length - 1) return false;
+  return (
+    guess[index] === answer[index + 1] &&
+    guess[index + 1] === answer[index] &&
+    guess.slice(index + 2) === answer.slice(index + 2)
+  );
 }
 
 /** Feil i et svar, for `validate` i oppgavetypene. */

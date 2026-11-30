@@ -33,7 +33,16 @@ export function DevPanel() {
     go(`${day}T${formatTime(time)}`);
   }
 
-  function reset(prefix: string, description: string) {
+  async function reset(prefix: string, description: string, day: number | null) {
+    try {
+      await fetch("/api/dev/resultat", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify(day === null ? {} : { day }),
+      });
+    } catch {
+      // Fremgangen i nettleseren nullstilles selv om serveren ikke svarer.
+    }
     const keys = Object.keys(localStorage).filter((key) => key.startsWith(prefix));
     for (const key of keys) localStorage.removeItem(key);
     setMessage(`Nullstilte ${description}. Laster siden på nytt …`);
@@ -91,12 +100,12 @@ export function DevPanel() {
           {doorOnPage !== null && (
             <button
               type="button"
-              onClick={() => reset(progressKey(doorOnPage), `luke ${doorOnPage}`)}
+              onClick={() => reset(progressKey(doorOnPage), `luke ${doorOnPage}`, doorOnPage)}
             >
               Nullstill luke {doorOnPage}
             </button>
           )}
-          <button type="button" onClick={() => reset("julekalender:", "alle lukene")}>
+          <button type="button" onClick={() => reset("julekalender:", "alle lukene", null)}>
             Nullstill alle luker
           </button>
         </fieldset>

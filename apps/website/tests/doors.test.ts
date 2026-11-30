@@ -17,14 +17,14 @@ const all: { name: string; content: DoorContent }[] = [
 ];
 
 describe("innhold", () => {
-  it("har et spørsmål i luke 1 og en bildegåte i luke 2", () => {
-    expect(doorContent(1)?.type).toBe("question");
-    expect(doorContent(2)?.type).toBe("frames");
+  it("har en bildegåte i luke 1 og et spørsmål i luke 2", () => {
+    expect(doorContent(1)?.type).toBe("frames");
+    expect(doorContent(2)?.type).toBe("question");
   });
 
   it("gir høyst 24 forsøk, og bildegåten stopper når bildene er brukt opp", () => {
-    const question = doorContent(1);
-    const frames = doorContent(2);
+    const frames = doorContent(1);
+    const question = doorContent(2);
     expect(question && attemptLimit(question)).toBe(24);
     expect(frames && attemptLimit(frames)).toBe(
       frames && "frames" in frames ? frames.frames.length : 0,

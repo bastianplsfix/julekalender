@@ -1,18 +1,17 @@
-import type { QuestionContent } from "../puzzles/question/types";
+import type { FramesContent } from "../puzzles/frames/types";
 
+// Bildene ligger i R2 og lastes opp fra bilder/luke-01/ med scripts/last-opp-bilder.ts.
 export default {
-  type: "question",
-  title: "Tre hytter",
-  intro: "Hvor mange sengeplasser er det i hver av de tre hyttene?",
-  question: `To turkamerater som var glade i hjernetrim møttes for å gå en lang dagsetappe i fjellet. Da de satte seg ned i lyngen for å ta en kaffepause, lente den ene seg tilbake, smilte lurt og sa:
-
-«Nå skal du få en utfordring av meg. Jeg har nettopp tatt over tre små utleiehytter nede i dalen. Ganger du antall sengeplasser i hver av de tre hyttene sammen, får du nøyaktig det samme tallet som det er timer i tre døgn. Legger du dem sammen, får du det eksakte antall kilometer vi har tilbakelagt siden vi la i vei i morges. I tillegg er den største hytta den eneste som ligger helt nede ved vannet.»
-
-Kompisen gløttet ned på GPS-klokka si, plukket opp en tørr kvist og rablet noen tall i grusen mellom fjellstøvlene sine. Etter en liten stund lyste han opp:
-
-«Aha! Da vet jeg svaret.»
-
-Hvor mange sengeplasser er det i hver av de tre hyttene?`,
-  fields: 3,
-  answer: { title: "3 3 8" },
-} satisfies QuestionContent;
+  type: "frames",
+  title: "Filmklipp",
+  intro: "Hvilken film er dette? Hvert feil svar gir deg et nytt bilde.",
+  frames: ["luke-01/1", "luke-01/2", "luke-01/3", "luke-01/4", "luke-01/5", "luke-01/6"],
+  notes: [
+    "Du har seks forsøk.",
+    "Står du fast, kan du la feltet stå tomt og hoppe over for å se neste bilde.",
+  ],
+  answer: {
+    title: "Borat",
+    accept: ["Borat: Cultural Learnings of America for Make Benefit Glorious Nation of Kazakhstan"],
+  },
+} satisfies FramesContent;

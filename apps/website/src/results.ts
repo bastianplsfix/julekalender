@@ -26,6 +26,16 @@ export async function saveResult(row: ResultRow): Promise<void> {
     });
 }
 
+export async function deleteResults(userId: string, day?: number): Promise<void> {
+  await db
+    .delete(resultTable)
+    .where(
+      day === undefined
+        ? eq(resultTable.userId, userId)
+        : and(eq(resultTable.userId, userId), eq(resultTable.day, day)),
+    );
+}
+
 export async function listResults(): Promise<ResultRow[]> {
   const rows = await db.select().from(resultTable);
   return rows.map((row) => ({ ...row, solved: row.solved }));
