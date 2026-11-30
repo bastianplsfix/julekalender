@@ -29,3 +29,13 @@ release. Add a tool name to select part of the graph. For example, run
 - [ ] If setup, runtime, or package-manager behavior looks wrong, run `vp env doctor` and include its output when asking for help.
 
 <!--VITE PLUS END-->
+
+## Void
+
+- `apps/website` uses [Void](https://void.cloud), a full-stack Vite framework for Cloudflare Workers with file-based API routing, server-rendered pages, and typed backend services.
+- Use Void's CLI and typed APIs. Before working with Void, read the relevant Markdown docs in `apps/website/node_modules/void/docs/`; start with `guide/quickstart.md` for setup and `reference/cli.md` for commands.
+
+## Julekalender
+
+- Door content lives in `apps/website/src/doors/` and must only be imported from `.server.ts` files, so it never reaches the browser before the door opens.
+- Opening rules (workdays 1–23 December, 10:00 Europe/Oslo, answers at 15:00) live in `apps/website/src/calendar.ts`.

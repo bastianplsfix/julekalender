@@ -3,12 +3,24 @@ packages:
   - packages/*
   - tools/*
 
+allowBuilds:
+  better-sqlite3: false
+  esbuild: true
+  sharp: true
+  workerd: true
+
 catalogMode: prefer
 
 catalog:
   "@types/node": ^26.6.5
+  "@types/react": ^19.3.3
+  "@types/react-dom": ^19.3.0
+  "@void/react": 1.12.2
+  react: ^19.3.1
+  react-dom: ^19.3.1
   typescript: ^7.0.2
   vite: npm:@voidzero-dev/vite-plus-core@8.3.8000
   vite-plus: 1.7.0
+  void: 1.12.2
 overrides:
   vite@*: "catalog:"

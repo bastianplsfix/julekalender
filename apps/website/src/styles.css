@@ -1,0 +1,411 @@
+:root {
+  --red: #b3203a;
+  --green: #1d5a3a;
+  --ink: #1f1f1f;
+  --muted: #6b6b6b;
+  --tile: #efeee6;
+  --tile-hover: #e5e4da;
+  --snow: #dde6ef;
+
+  --group-yellow: #f9df6d;
+  --group-green: #a0c35a;
+  --group-blue: #b0c4ef;
+  --group-purple: #ba81c5;
+
+  --gap: clamp(0.4rem, 1.6vw, 1rem);
+  --radius: clamp(0.5rem, 1.5vw, 1rem);
+
+  color: var(--ink);
+  background: #fff;
+  font-family:
+    Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial,
+    sans-serif;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+}
+
+a {
+  color: var(--red);
+}
+
+/* Rød stripe øverst, grønn nederst og snø i begge ender. */
+.page {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  min-height: 100dvh;
+  overflow: hidden;
+  border-top: 1rem solid var(--red);
+  border-bottom: 1rem solid var(--green);
+}
+
+.page::before,
+.page::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  height: 18rem;
+  pointer-events: none;
+  background-image:
+    radial-gradient(circle at 12% 18%, var(--snow) 0 3px, transparent 3.5px),
+    radial-gradient(circle at 64% 9%, var(--snow) 0 4px, transparent 4.5px),
+    radial-gradient(circle at 38% 52%, var(--snow) 0 2px, transparent 2.5px),
+    radial-gradient(circle at 86% 41%, var(--snow) 0 5px, transparent 5.5px),
+    radial-gradient(circle at 22% 78%, var(--snow) 0 2.5px, transparent 3px),
+    radial-gradient(circle at 74% 84%, var(--snow) 0 3px, transparent 3.5px),
+    radial-gradient(circle at 52% 30%, var(--snow) 0 1.5px, transparent 2px);
+  background-size: 230px 170px;
+}
+
+.page::before {
+  top: 0;
+  mask-image: linear-gradient(to bottom, #000, transparent);
+}
+
+.page::after {
+  bottom: 0;
+  background-position: 90px 40px;
+  mask-image: linear-gradient(to top, #000, transparent);
+}
+
+.content {
+  position: relative;
+  z-index: 1;
+  flex: 1;
+  width: min(100% - 2rem, 60rem);
+  margin-inline: auto;
+  padding-block: 2rem 5rem;
+}
+
+/* Overskrift */
+
+.masthead {
+  margin-block: 2rem 3rem;
+  text-align: center;
+}
+
+.kicker {
+  margin: 0;
+  color: var(--red);
+  font-size: clamp(1rem, 2.6vw, 1.6rem);
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+
+.title {
+  margin: 0.25rem 0 0.5rem;
+  font-size: clamp(2.5rem, 8vw, 4.5rem);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.05;
+}
+
+.title-xl {
+  font-size: clamp(3rem, 11vw, 6rem);
+}
+
+.lede {
+  margin: 0;
+  color: var(--muted);
+  font-size: clamp(1rem, 2.6vw, 1.6rem);
+}
+
+/* Kalenderen */
+
+.calendar-weekdays,
+.calendar {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: var(--gap);
+  max-width: 48rem;
+  margin-inline: auto;
+}
+
+.calendar-weekdays {
+  margin-bottom: 0.5rem;
+  color: var(--muted);
+  font-size: 0.85rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-align: center;
+  text-transform: uppercase;
+}
+
+.calendar {
+  margin-block: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.door {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25rem;
+  aspect-ratio: 1;
+  border-radius: var(--radius);
+  text-decoration: none;
+}
+
+.door-number {
+  position: relative;
+  font-size: clamp(1.5rem, 5vw, 2.75rem);
+  font-weight: 800;
+  line-height: 1;
+}
+
+.door-label {
+  position: relative;
+  max-width: 100%;
+  padding-inline: 0.25rem;
+  font-size: clamp(0.6rem, 1.6vw, 0.85rem);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+  text-align: center;
+}
+
+.door-locked {
+  background: var(--red);
+  color: #fff;
+}
+
+.calendar li:nth-child(even) .door-locked {
+  background: var(--green);
+}
+
+/* Gavebånd over de lukkede lukene. */
+.door-locked::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background:
+    linear-gradient(90deg, transparent 44%, rgb(255 255 255 / 0.16) 44% 56%, transparent 56%),
+    linear-gradient(0deg, transparent 44%, rgb(255 255 255 / 0.16) 44% 56%, transparent 56%);
+}
+
+.door-locked[data-today] {
+  box-shadow:
+    0 0 0 3px #fff,
+    0 0 0 6px var(--group-yellow);
+}
+
+.door-open {
+  background: var(--tile);
+  color: var(--ink);
+  transition:
+    transform 0.15s,
+    box-shadow 0.15s;
+}
+
+.door-open:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 16px rgb(0 0 0 / 0.08);
+}
+
+.door-open[data-today] {
+  background: var(--group-yellow);
+}
+
+.door:focus-visible,
+.tile:focus-visible,
+.door-nav a:focus-visible,
+.link-button:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 2px;
+}
+
+/* Navigasjon på lukesidene */
+
+.door-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  font-size: 0.95rem;
+}
+
+.door-nav a {
+  color: var(--ink);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.door-nav a:hover {
+  text-decoration: underline;
+}
+
+.door-nav-date {
+  color: var(--muted);
+}
+
+.door-nav-steps {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.door-nav-steps a {
+  display: inline-grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+  background: var(--tile);
+  font-size: 1.25rem;
+  line-height: 1;
+}
+
+.door-nav-steps a:hover {
+  background: var(--tile-hover);
+  text-decoration: none;
+}
+
+/* Connections */
+
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: var(--gap);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tile {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  padding: 0.25rem;
+  border: 0;
+  border-radius: var(--radius);
+  background: var(--tile);
+  color: var(--ink);
+  font: inherit;
+  font-size: clamp(0.62rem, 2.6vw, 1.5rem);
+  font-weight: 700;
+  overflow-wrap: anywhere;
+  text-transform: uppercase;
+  cursor: pointer;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color 0.15s,
+    transform 0.1s;
+}
+
+.tile:hover {
+  background: var(--tile-hover);
+}
+
+.tile:active {
+  transform: scale(0.97);
+}
+
+[data-color="yellow"] {
+  background: var(--group-yellow);
+}
+
+[data-color="green"] {
+  background: var(--group-green);
+}
+
+[data-color="blue"] {
+  background: var(--group-blue);
+}
+
+[data-color="purple"] {
+  background: var(--group-purple);
+}
+
+.tile[data-color]:hover {
+  filter: brightness(0.96);
+}
+
+.hint {
+  margin: 1rem 0 0;
+  color: var(--muted);
+  font-size: 0.9rem;
+  text-align: center;
+}
+
+.link-button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--red);
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.notes {
+  margin-top: 3rem;
+  font-size: clamp(1rem, 2.4vw, 1.5rem);
+  line-height: 1.6;
+  text-align: center;
+}
+
+.notes p {
+  margin: 0;
+}
+
+.answer {
+  margin-top: 3rem;
+}
+
+.answer h2 {
+  margin: 0 0 1rem;
+  font-size: clamp(1.5rem, 4vw, 2.25rem);
+  text-align: center;
+}
+
+.groups {
+  display: grid;
+  gap: var(--gap);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.group {
+  display: grid;
+  gap: 0.125rem;
+  padding: 1rem 1.25rem;
+  border-radius: var(--radius);
+  text-align: center;
+}
+
+.group strong {
+  font-size: clamp(1rem, 2.4vw, 1.25rem);
+  text-transform: uppercase;
+}
+
+.group span {
+  font-size: clamp(0.95rem, 2.2vw, 1.15rem);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .door-open,
+  .tile {
+    transition: none;
+  }
+
+  .door-open:hover {
+    transform: none;
+  }
+}
