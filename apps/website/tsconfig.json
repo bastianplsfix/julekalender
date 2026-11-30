@@ -30,6 +30,7 @@
     "routes",
     "src",
     "tests",
+    "auth.ts",
     "env.ts",
     "vite.config.ts",
     "void.config.ts"

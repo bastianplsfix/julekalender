@@ -1,0 +1,32 @@
+{
+  "version": 1,
+  "source": {
+    "name": "julekalender",
+    "workers_dev": true,
+    "preview_urls": true,
+    "routes": []
+  },
+  "resolved": {
+    "name": "julekalender",
+    "account_id": "5d0f7333ee8a68ebc779918290b3c1d0",
+    "compatibility_date": "2026-02-24",
+    "r2_buckets": [
+      {
+        "binding": "STORAGE",
+        "bucket_name": "julekalender-storage"
+      }
+    ],
+    "d1_databases": [
+      {
+        "binding": "DB",
+        "database_name": "julekalender-db",
+        "database_id": "ffe80f88-bb7e-43f2-87bd-ba8c5c90077c",
+        "migrations_dir": "./db/migrations"
+      }
+    ],
+    "workers_dev": true,
+    "preview_urls": true,
+    "routes": []
+  },
+  "text": "{\n  \"name\": \"julekalender\",\n  \"account_id\": \"5d0f7333ee8a68ebc779918290b3c1d0\",\n  \"compatibility_date\": \"2026-02-24\",\n  \"r2_buckets\": [\n    {\n      \"binding\": \"STORAGE\",\n      \"bucket_name\": \"julekalender-storage\"\n    }\n  ],\n  \"d1_databases\": [\n    {\n      \"binding\": \"DB\",\n      \"database_name\": \"julekalender-db\",\n      \"database_id\": \"ffe80f88-bb7e-43f2-87bd-ba8c5c90077c\",\n      \"migrations_dir\": \"./db/migrations\"\n    }\n  ],\n  \"workers_dev\": true,\n  \"preview_urls\": true,\n  \"routes\": []\n}\n"
+}

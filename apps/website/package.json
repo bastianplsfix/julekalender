@@ -12,6 +12,7 @@
   },
   "dependencies": {
     "@void/react": "catalog:",
+    "better-auth": "catalog:",
     "react": "catalog:",
     "react-dom": "catalog:"
   },

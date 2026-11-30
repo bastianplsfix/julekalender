@@ -21,6 +21,11 @@ export default defineConfig({
   cloudflare: {
     // Navnet på Workeren, og dermed adressen julekalender.<konto>.workers.dev.
     name: "julekalender",
+    // Må stå her, ellers nekter neste publisering å røre synligheten som
+    // dashbordet satte da Workeren ble opprettet.
+    workers_dev: true,
+    preview_urls: true,
+    routes: [],
   },
   storage: {
     // Bøtta for bildene. Gjelder bare når den opprettes ved første deploy.
