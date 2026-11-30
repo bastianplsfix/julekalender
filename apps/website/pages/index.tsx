@@ -15,6 +15,9 @@ export default function CalendarPage({ year, now, nextOpensAt, doors }: Props) {
         <p className="kicker">Julekalender</p>
         <h1 className="title">Desember {year}</h1>
         <p className="lede">En ny luke hver arbeidsdag klokka {formatTime(OPENS_AT)}</p>
+        <p className="hint">
+          <Link href={routeUrl("/ledertavle")}>Ledertavle</Link>
+        </p>
       </header>
 
       <div className="calendar-weekdays" aria-hidden="true">

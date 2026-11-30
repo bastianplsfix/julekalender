@@ -56,12 +56,8 @@ export function Frames({ day, storageKey, puzzle }: PuzzleProps<PublicFrames>) {
     }
     setMessage(null);
 
+    // Også «Hopp over» sendes til serveren, så forsøket teller på ledertavlen.
     const last = guesses.length + 1 >= total;
-    if (!guess && !last) {
-      record({ text: "", correct: false }, null);
-      return;
-    }
-
     setPending(true);
     try {
       const result = await submitGuess<GuessResult>(day, { guess, last });

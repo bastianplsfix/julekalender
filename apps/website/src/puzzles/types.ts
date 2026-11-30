@@ -44,6 +44,13 @@ export interface PuzzleServer<C extends DoorContent, P extends PublicPuzzle> {
    * og kan være hva som helst. Typer uten svarsjekk på serveren lar den være.
    */
   check?(content: C, input: Record<string, unknown>): object;
+  /** Hvor mange forsøk oppgaven har. Uten grense kan man gjette til den er løst. */
+  attemptLimit?(content: C): number;
+  /**
+   * Om et riktig svar skal gi poeng akkurat nå. Standard er ja. Brukes når fasiten
+   * allerede vises, så det ikke gir poeng å skrive den av.
+   */
+  counts?(content: C, context: PuzzleContext): boolean;
   /** R2-nøklene til bildene, i rekkefølgen de hentes fra `/api/luke/[dag]/bilder/[nr]`. */
   images?(content: C): string[];
   /** Feil i innholdet, som en liste med meldinger. Testene kjører den på alle lukene. */

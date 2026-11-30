@@ -1,3 +1,4 @@
+import { Link } from "@void/react";
 import { useEffect, useState } from "react";
 import { auth } from "void/client";
 
@@ -19,6 +20,7 @@ export function AccountBar() {
 
   return (
     <p className="account-bar">
+      <Link href="/ledertavle">Ledertavle</Link>
       <span>{email}</span>
       <button
         type="button"

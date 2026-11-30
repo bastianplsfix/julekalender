@@ -18,6 +18,8 @@ export const question: PuzzleServer<QuestionContent, PublicQuestion> = {
     return { correct, answer: correct ? content.answer.title : null };
   },
 
+  counts: (_content, context) => !context.answerRevealed,
+
   validate({ question, answer }) {
     const errors = validateAnswer(answer);
     if (!question.trim()) errors.push("Spørsmålet er tomt");

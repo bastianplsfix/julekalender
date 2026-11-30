@@ -373,6 +373,42 @@ a {
   text-align: center;
 }
 
+.board-wrap {
+  max-width: 48rem;
+  margin-inline: auto;
+  overflow-x: auto;
+}
+
+.board {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.95rem;
+}
+
+.board th,
+.board td {
+  padding: 0.55rem 0.7rem;
+  border-bottom: 1px solid #e4e3d9;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.board th:nth-child(2),
+.board td:nth-child(2),
+.board tbody th {
+  text-align: left;
+  font-weight: 600;
+}
+
+.board tbody tr[data-me] {
+  background: #f7f3ea;
+}
+
+.board td[data-solved] {
+  color: var(--green);
+  font-weight: 700;
+}
+
 .link-button {
   padding: 0;
   border: 0;

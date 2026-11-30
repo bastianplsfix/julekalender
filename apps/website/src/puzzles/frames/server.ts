@@ -26,6 +26,8 @@ export const frames: PuzzleServer<FramesContent, PublicFrames> = {
     return { correct, answer: correct || input.last === true ? content.answer.title : null };
   },
 
+  attemptLimit: (content) => content.frames.length,
+
   images: (content) => content.frames,
 
   validate({ frames, answer }) {

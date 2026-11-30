@@ -39,6 +39,16 @@ export function checkGuess(content: DoorContent, input: Record<string, unknown>)
   return serverFor(content).check?.(content, input);
 }
 
+/** Maks antall forsøk, eller `undefined` når man kan gjette helt til svaret er riktig. */
+export function attemptLimit(content: DoorContent): number | undefined {
+  return serverFor(content).attemptLimit?.(content);
+}
+
+/** Om et riktig svar gir poeng nå. */
+export function countsForScore(content: DoorContent, context: PuzzleContext): boolean {
+  return serverFor(content).counts?.(content, context) ?? true;
+}
+
 export function imageKeys(content: DoorContent): string[] {
   return serverFor(content).images?.(content) ?? [];
 }

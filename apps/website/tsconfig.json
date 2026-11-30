@@ -31,6 +31,7 @@
     "src",
     "tests",
     "auth.ts",
+    "db",
     "env.ts",
     "vite.config.ts",
     "void.config.ts"
