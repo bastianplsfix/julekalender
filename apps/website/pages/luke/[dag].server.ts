@@ -2,8 +2,8 @@ import { defineHandler, defineHead } from "void";
 import type { InferProps } from "void";
 import type { PageParams } from "void/routes";
 import { doors, findDoor, isAnswerRevealed, isOpen } from "../../src/calendar";
-import { requestTime } from "../../src/clock";
-import { doorContent } from "../../src/doors";
+import { devTimeQuery, requestTime } from "../../src/clock";
+import { doorContent, publicPuzzle } from "../../src/doors";
 
 export type Props = InferProps<typeof loader>;
 
@@ -34,13 +34,16 @@ export const loader = defineHandler((c) => {
     return { ...base, status: "empty" as const };
   }
 
-  // Fasiten blir på serveren til den skal vises.
-  const { answer, ...puzzle } = content;
+  // Fasiten blir på serveren til den skal vises. Bildegåter viser aldri svaret
+  // med siden; det kommer fra /api/luke/[dag]/gjett når spillet er over.
+  const connectionsAnswer =
+    content.type === "connections" && isAnswerRevealed(door, now) ? content.answer : undefined;
   return {
     ...base,
     status: "open" as const,
-    puzzle,
-    answer: isAnswerRevealed(door, now) ? (answer ?? null) : null,
+    puzzle: publicPuzzle(door.day, content, devTimeQuery(c.req.url)),
+    answer: connectionsAnswer ?? null,
+    answerPending: content.type === "connections" && !connectionsAnswer,
   };
 });
 

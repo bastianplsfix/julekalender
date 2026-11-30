@@ -29,3 +29,6 @@ dist-ssr
 .env
 .env.*
 *.tsbuildinfo
+
+# Bildene til lukene lastes opp til R2 og skal ikke ligge i Git
+/bilder/

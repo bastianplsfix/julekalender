@@ -18,6 +18,14 @@ export default defineConfig({
     ],
     link: [{ rel: "icon", type: "image/svg+xml", href: "/favicon.svg" }],
   },
+  cloudflare: {
+    // Navnet på Workeren, og dermed adressen julekalender.<konto>.workers.dev.
+    name: "julekalender",
+  },
+  storage: {
+    // Bøtta for bildene. Gjelder bare når den opprettes ved første deploy.
+    locationHint: "weur",
+  },
   worker: {
     compatibility_date: "2026-02-24",
   },

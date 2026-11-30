@@ -1,42 +1,18 @@
-import type { ConnectionsDoor } from "./types";
+import type { FramesDoor } from "./types";
 
+// Demoinnhold. Bytt ut bildene og svaret med det ekte innholdet før luken åpner.
+// Bildene ligger i R2 og lastes opp fra bilder/luke-01/ med scripts/last-opp-bilder.ts.
 export default {
-  type: "connections",
-  title: "Connections",
-  intro: "Finn fire grupper med fire ord som hører sammen",
-  words: [
-    "SLEDE",
-    "RENTE",
-    "GREN",
-    "BIL",
-    "MERKELAPP",
-    "BOLIG",
-    "LUE",
-    "LØPETID",
-    "BÅT",
-    "GAFFEL",
-    "EGENKAPITAL",
-    "SEKK",
-    "TRE",
-    "MC",
-    "GEBYR",
-    "SKJEGG",
-  ],
+  type: "frames",
+  title: "Bildegåten",
+  intro: "Hva skjuler seg i bildet? Hvert feil svar gir deg et nytt bilde.",
+  frames: ["luke-01/1", "luke-01/2", "luke-01/3", "luke-01/4", "luke-01/5", "luke-01/6"],
   notes: [
-    "Gruppene går fra lett (gul) til vanskelig (lilla).",
-    "Pass på: noen ord passer tilsynelatende i flere grupper!",
-    "Fasit henges opp på slutten av dagen.",
+    "Du har seks forsøk.",
+    "Står du fast, kan du la feltet stå tomt og hoppe over for å se neste bilde.",
   ],
   answer: {
-    groups: [
-      { color: "yellow", title: "Julenissen", words: ["LUE", "SKJEGG", "SEKK", "SLEDE"] },
-      { color: "green", title: "___lån", words: ["BOLIG", "BIL", "BÅT", "MC"] },
-      {
-        color: "blue",
-        title: "Begreper når du tar opp lån",
-        words: ["RENTE", "LØPETID", "EGENKAPITAL", "GEBYR"],
-      },
-      { color: "purple", title: "Git på norsk", words: ["GREN", "GAFFEL", "TRE", "MERKELAPP"] },
-    ],
+    title: "Snømann",
+    accept: ["Snowman", "Snømannen"],
   },
-} satisfies ConnectionsDoor;
+} satisfies FramesDoor;

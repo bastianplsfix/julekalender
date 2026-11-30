@@ -15,6 +15,13 @@ export function requestTime(url: string): Date {
   return new Date();
 }
 
+/** `?now=…` fra forespørselen i utvikling, så bildene bruker samme tidspunkt som siden. */
+export function devTimeQuery(url: string): string {
+  if (!import.meta.env.DEV) return "";
+  const now = new URL(url).searchParams.get("now");
+  return now ? `?now=${encodeURIComponent(now)}` : "";
+}
+
 export function parseOsloTime(value: string | null): Date | undefined {
   const match = value?.match(/^(\d{4})-(\d{2})-(\d{2})(?:T(\d{2}):(\d{2}))?$/);
   if (!match) return undefined;

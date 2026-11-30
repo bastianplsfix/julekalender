@@ -409,3 +409,199 @@ a {
     transform: none;
   }
 }
+
+/* Bildegåte */
+
+.frame {
+  margin: 0;
+  overflow: hidden;
+  aspect-ratio: 16 / 9;
+  border-radius: var(--radius);
+  background: var(--tile);
+}
+
+.frame img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.frame-steps {
+  display: flex;
+  justify-content: center;
+  gap: 0.5rem;
+  margin-top: 1rem;
+}
+
+.frame-step {
+  width: 2.75rem;
+  height: 2.75rem;
+  border: 2px solid transparent;
+  border-radius: 0.5rem;
+  background: var(--tile);
+  color: var(--ink);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.frame-step:hover:not(:disabled) {
+  background: var(--tile-hover);
+}
+
+.frame-step:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.frame-step[aria-pressed="true"] {
+  border-color: var(--ink);
+}
+
+.frame-step[data-result="wrong"],
+.guess[data-result="wrong"] .guess-number {
+  background: var(--red);
+  color: #fff;
+}
+
+.frame-step[data-result="skipped"],
+.guess[data-result="skipped"] .guess-number {
+  background: var(--muted);
+  color: #fff;
+}
+
+.frame-step[data-result="correct"],
+.guess[data-result="correct"] .guess-number {
+  background: var(--green);
+  color: #fff;
+}
+
+.guess-form {
+  display: flex;
+  gap: 0.5rem;
+  max-width: 36rem;
+  margin: 1.5rem auto 0;
+}
+
+.guess-input {
+  flex: 1;
+  min-width: 0;
+  padding: 0.75rem 1rem;
+  border: 2px solid #d6d5cb;
+  border-radius: 0.75rem;
+  background: #fff;
+  color: var(--ink);
+  font: inherit;
+  /* Minst 16px, ellers zoomer iOS inn når feltet får fokus. */
+  font-size: max(1rem, 16px);
+}
+
+.guess-input:focus {
+  border-color: var(--ink);
+  outline: none;
+}
+
+.button {
+  padding: 0.75rem 1.25rem;
+  border: 0;
+  border-radius: 0.75rem;
+  background: var(--red);
+  color: #fff;
+  font: inherit;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.button:hover:not(:disabled) {
+  background: #9a1a31;
+}
+
+.button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.button:focus-visible,
+.frame-step:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 2px;
+}
+
+.frames-status {
+  min-height: 1.5em;
+  margin: 0.75rem 0 0;
+  color: var(--muted);
+  text-align: center;
+}
+
+.frames-result {
+  margin-top: 1.5rem;
+  font-size: clamp(1rem, 2.4vw, 1.25rem);
+  text-align: center;
+}
+
+.frames-result p {
+  margin: 0 0 0.75rem;
+}
+
+.frames-result-title {
+  font-size: clamp(1.5rem, 4vw, 2.25rem);
+  font-weight: 800;
+}
+
+.guesses {
+  display: grid;
+  gap: 0.5rem;
+  max-width: 36rem;
+  margin: 1.5rem auto 0;
+  padding: 0;
+  list-style: none;
+}
+
+.guess {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.5rem 0.75rem;
+  border-radius: 0.75rem;
+  background: var(--tile);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.guess[data-result="skipped"] {
+  color: var(--muted);
+  font-weight: 400;
+}
+
+.guess-number {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: 0.4rem;
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.frame-missing {
+  display: grid;
+  place-items: center;
+  height: 100%;
+  margin: 0;
+  padding: 1rem;
+  color: var(--muted);
+  text-align: center;
+}

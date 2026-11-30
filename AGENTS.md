@@ -38,4 +38,6 @@ release. Add a tool name to select part of the graph. For example, run
 ## Julekalender
 
 - Door content lives in `apps/website/src/doors/` and must only be imported from `.server.ts` files, so it never reaches the browser before the door opens.
-- Opening rules (workdays 1–23 December, 10:00 Europe/Oslo, answers at 15:00) live in `apps/website/src/calendar.ts`.
+- Opening rules (workdays 1–23 December, 10:00 Europe/Oslo, Connections answers at 15:00) live in `apps/website/src/calendar.ts`.
+- Picture-guessing doors (`type: "frames"`) never send the answer with the page; guesses are checked by `routes/api/luke/[dag]/gjett.ts`.
+- Frame images live in R2 (`void/storage`), keyed `mappe/navn` without extension. They are served only after the door opens by `routes/api/luke/[dag]/bilder/[nr].ts`, and uploaded from the gitignored `apps/website/bilder/` folder with `scripts/last-opp-bilder.ts` (protected by the `ADMIN_TOKEN` secret).

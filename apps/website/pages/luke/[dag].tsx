@@ -2,6 +2,7 @@ import { Link } from "@void/react";
 import { routeUrl } from "void/routes";
 import { OPENS_AT, formatDate, formatTime } from "../../src/calendar";
 import { Connections } from "../../src/components/Connections";
+import { Frames } from "../../src/components/Frames";
 import { useRefreshAt } from "../../src/useRefreshAt";
 import type { Props } from "./[dag].server";
 
@@ -10,7 +11,7 @@ export default function DoorPage(props: Props) {
   const refreshAt =
     props.status === "locked"
       ? props.opensAt
-      : props.status === "open" && !props.answer
+      : props.status === "open" && props.answerPending
         ? props.answerAt
         : null;
   useRefreshAt(refreshAt, props.now);
@@ -64,6 +65,15 @@ export default function DoorPage(props: Props) {
           storageKey={`julekalender:${props.opensAt.getUTCFullYear()}:luke-${props.day}`}
           puzzle={props.puzzle}
           answer={props.answer}
+        />
+      )}
+
+      {props.status === "open" && props.puzzle.type === "frames" && (
+        <Frames
+          key={props.day}
+          day={props.day}
+          storageKey={`julekalender:${props.opensAt.getUTCFullYear()}:luke-${props.day}`}
+          puzzle={props.puzzle}
         />
       )}
     </>
