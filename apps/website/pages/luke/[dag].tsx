@@ -61,6 +61,8 @@ export default function DoorPage(props: Props) {
           day={props.day}
           storageKey={progressKey(props.day)}
           puzzle={props.puzzle}
+          attemptsUsed={props.attemptsUsed}
+          attemptLimit={props.attemptLimit}
         />
       )}
     </>

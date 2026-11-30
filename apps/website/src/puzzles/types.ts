@@ -63,6 +63,10 @@ export interface PuzzleProps<P extends PublicPuzzle = PublicPuzzle> {
   /** Nøkkel i `localStorage` for fremgangen i denne luken. */
   storageKey: string;
   puzzle: P;
+  /** Forsøk som allerede er registrert på serveren. */
+  attemptsUsed?: number;
+  /** Maks antall forsøk, når oppgaven har en grense. */
+  attemptLimit?: number | null;
 }
 
 /** Svaret fra svarsjekken for typer som gjetter på ett svar. */

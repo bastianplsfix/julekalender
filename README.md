@@ -22,8 +22,8 @@ svar sjekkes, og du kan legge inn flere godkjente svar i `accept`.
 
 | Type          | Eksempel                     | Slik fungerer den                                                                                                                                                |
 | ------------- | ---------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `frames`      | `src/doors/luke-01.ts`       | Bildegåte: gjett svaret ut fra opptil seks bilder. Hvert feil svar, eller «Hopp over», viser neste bilde. Svaret vises når spillet er over. Bildene ligger i R2. |
-| `question`    | `src/doors/luke-02.ts`       | Spørsmål: skriv inn svaret, så mange forsøk du vil. Fasiten vises klokka 15:00.                                                                                  |
+| `frames`      | `src/doors/luke-02.ts`       | Bildegåte: gjett svaret ut fra opptil seks bilder. Hvert feil svar, eller «Hopp over», viser neste bilde. Svaret vises når spillet er over. Bildene ligger i R2. |
+| `question`    | `src/doors/luke-01.ts`       | Spørsmål: skriv inn svaret, så mange forsøk du vil. Fasiten vises klokka 15:00.                                                                                  |
 | `connections` | `src/doors/connections-1.ts` | Fire grupper med fire ord. Man fargelegger selv, og fasiten vises klokka 15:00. Ligger ikke i noen luke ennå.                                                    |
 
 Hvilke felt hver type har, står i `src/puzzles/<type>/types.ts`.

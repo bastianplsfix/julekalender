@@ -11,7 +11,7 @@ const components: {
 } = { connections: Connections, frames: Frames, question: Question };
 
 /** Viser oppgaven i en åpen luke med felles overskrift. */
-export function Puzzle({ day, storageKey, puzzle }: PuzzleProps) {
+export function Puzzle({ day, storageKey, puzzle, attemptsUsed, attemptLimit }: PuzzleProps) {
   const Component = components[puzzle.type] as ComponentType<PuzzleProps>;
   return (
     <article className={`puzzle puzzle-${puzzle.type}`}>
@@ -21,7 +21,13 @@ export function Puzzle({ day, storageKey, puzzle }: PuzzleProps) {
         <p className="lede">{puzzle.intro}</p>
       </header>
       {/* Typen er med i nøkkelen, så gammel fremgang ikke blandes inn om en luke bytter type. */}
-      <Component day={day} storageKey={`${storageKey}:${puzzle.type}`} puzzle={puzzle} />
+      <Component
+        day={day}
+        storageKey={`${storageKey}:${puzzle.type}`}
+        puzzle={puzzle}
+        attemptsUsed={attemptsUsed}
+        attemptLimit={attemptLimit}
+      />
     </article>
   );
 }

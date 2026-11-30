@@ -1,14 +1,15 @@
 import { defineHandler, defineHead } from "void";
 import type { InferProps } from "void";
 import type { PageParams } from "void/routes";
+import { getUser } from "void/auth";
 import { doors, findDoor, isOpen } from "../../src/calendar";
 import { requestTime } from "../../src/clock";
 import { doorContent } from "../../src/doors";
-import { puzzleContext, toPublic } from "../../src/puzzles/server";
+import { attemptLimit, puzzleContext, toPublic } from "../../src/puzzles/server";
 
 export type Props = InferProps<typeof loader>;
 
-export const loader = defineHandler((c) => {
+export const loader = defineHandler(async (c) => {
   const { dag } = c.req.param() as PageParams<"/luke/[dag]">;
   const door = /^\d{1,2}$/.test(dag) ? findDoor(Number(dag)) : undefined;
   if (!door) return c.notFound();
@@ -36,7 +37,14 @@ export const loader = defineHandler((c) => {
 
   // Oppgavetypen bestemmer hva som sendes med siden, og om fasiten er med.
   const { puzzle, refreshAt } = toPublic(content, puzzleContext(door, now));
-  return { ...base, status: "open" as const, puzzle, refreshAt };
+  const limit = attemptLimit(content) ?? null;
+  const user = getUser();
+  let attemptsUsed = 0;
+  if (user && limit !== null) {
+    const { findResult } = await import("../../src/results");
+    attemptsUsed = (await findResult(user.id, door.day))?.attempts ?? 0;
+  }
+  return { ...base, status: "open" as const, puzzle, refreshAt, attemptsUsed, attemptLimit: limit };
 });
 
 export const head = defineHead<Props>((_c, props) => ({

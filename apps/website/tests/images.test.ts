@@ -121,17 +121,17 @@ describe("opplasting", () => {
 
 describe("bildevisning", () => {
   beforeEach(async () => {
-    await upload("luke-01", "1");
+    await upload("luke-02", "1");
   });
 
   it("viser ikke bildene før luken åpner", async () => {
-    at("2026-12-01T09:59");
-    expect((await image("1", "1")).status).toBe(404);
+    at("2026-12-02T09:59");
+    expect((await image("2", "1")).status).toBe(404);
   });
 
   it("henter bildet fra R2 når luken er åpen", async () => {
-    at("2026-12-01T10:00");
-    const response = await image("1", "1");
+    at("2026-12-02T10:00");
+    const response = await image("2", "1");
     expect(response.status).toBe(200);
     expect(response.headers.get("content-type")).toBe("image/png");
     expect(response.headers.get("x-content-type-options")).toBe("nosniff");
@@ -139,10 +139,10 @@ describe("bildevisning", () => {
   });
 
   it("gir 404 for bilder som ikke finnes eller ikke er lastet opp", async () => {
-    at("2026-12-01T10:00");
+    at("2026-12-02T10:00");
     for (const nr of ["0", "2", "7", "1.5", "abc"]) {
-      expect((await image("1", nr)).status, nr).toBe(404);
+      expect((await image("2", nr)).status, nr).toBe(404);
     }
-    expect((await image("2", "1")).status).toBe(404);
+    expect((await image("1", "1")).status).toBe(404);
   });
 });

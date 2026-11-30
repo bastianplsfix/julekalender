@@ -39,9 +39,18 @@ export function checkGuess(content: DoorContent, input: Record<string, unknown>)
   return serverFor(content).check?.(content, input);
 }
 
-/** Maks antall forsøk, eller `undefined` når man kan gjette helt til svaret er riktig. */
+/** Flere enn dette gir ikke flere forsøk, uansett oppgavetype. */
+export const MAX_ATTEMPTS = 24;
+
+/**
+ * Maks antall forsøk. Oppgaver med svarsjekk får høyst {@link MAX_ATTEMPTS}.
+ * En type kan sette en lavere grense, for eksempel antall bilder i en bildegåte.
+ * Uten svarsjekk er det ingen grense.
+ */
 export function attemptLimit(content: DoorContent): number | undefined {
-  return serverFor(content).attemptLimit?.(content);
+  const server = serverFor(content);
+  if (!server.check) return undefined;
+  return Math.min(server.attemptLimit?.(content) ?? MAX_ATTEMPTS, MAX_ATTEMPTS);
 }
 
 /** Om et riktig svar gir poeng nå. */

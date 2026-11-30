@@ -14,10 +14,18 @@ interface Progress {
 
 const NO_PROGRESS: Progress = { attempts: [], answer: null };
 
-export function Question({ day, storageKey, puzzle }: PuzzleProps<PublicQuestion>) {
+export function Question({
+  day,
+  storageKey,
+  puzzle,
+  attemptsUsed = 0,
+  attemptLimit = null,
+}: PuzzleProps<PublicQuestion>) {
   const inputId = useId();
+  const fields = puzzle.fields ?? 1;
   const [progress, setProgress] = useState<Progress>(NO_PROGRESS);
   const [text, setText] = useState("");
+  const [parts, setParts] = useState<string[]>(() => Array.from({ length: fields }, () => ""));
   const [pending, setPending] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
 
@@ -27,11 +35,15 @@ export function Question({ day, storageKey, puzzle }: PuzzleProps<PublicQuestion
   const { attempts } = progress;
   const solved = progress.answer !== null;
   const wrong = solved ? attempts.slice(0, -1) : attempts;
+  const used = Math.max(attempts.length, attemptsUsed);
+  const exhausted =
+    attemptLimit !== null && !solved && puzzle.answer === null && used >= attemptLimit;
 
   async function submit(event: FormEvent) {
     event.preventDefault();
-    const guess = text.trim();
-    if (!guess || pending || solved) return;
+    const guess = fields > 1 ? parts.map((part) => part.trim()).join(" ") : text.trim();
+    if (!guess || pending || solved || exhausted) return;
+    if (fields > 1 && parts.some((part) => !part.trim())) return;
     if (attempts.some((attempt) => attempt.toLowerCase() === guess.toLowerCase())) {
       setMessage("Det har du allerede prøvd.");
       return;
@@ -40,11 +52,15 @@ export function Question({ day, storageKey, puzzle }: PuzzleProps<PublicQuestion
     setPending(true);
     setMessage(null);
     try {
-      const result = await submitGuess<GuessResult>(day, { guess });
+      const result = await submitGuess<GuessResult>(
+        day,
+        fields > 1 ? { parts: parts.map((part) => part.trim()) } : { guess },
+      );
       const next = { attempts: [...attempts, guess], answer: result.answer };
       setProgress(next);
       saveProgress(storageKey, next);
       setText("");
+      setParts(Array.from({ length: fields }, () => ""));
       if (!result.correct) setMessage("Feil svar. Prøv igjen!");
     } catch {
       setMessage("Klarte ikke å sjekke svaret. Prøv igjen.");
@@ -75,6 +91,10 @@ export function Question({ day, storageKey, puzzle }: PuzzleProps<PublicQuestion
             Del resultatet
           </button>
         </div>
+      ) : exhausted ? (
+        <p className="puzzle-result">
+          Du har brukt alle {attemptLimit} forsøkene. Fasiten kommer klokka {formatTime(ANSWER_AT)}.
+        </p>
       ) : puzzle.answer !== null ? (
         <div className="puzzle-result">
           <p className="puzzle-result-title">Fasit</p>
@@ -83,21 +103,48 @@ export function Question({ day, storageKey, puzzle }: PuzzleProps<PublicQuestion
           </p>
         </div>
       ) : (
-        <form className="guess-form" onSubmit={submit}>
-          <label htmlFor={inputId} className="visually-hidden">
-            Ditt svar
-          </label>
-          <input
-            id={inputId}
-            className="guess-input"
-            value={text}
-            onChange={(event) => setText(event.target.value)}
-            placeholder="Skriv svaret ditt"
-            autoComplete="off"
-            maxLength={200}
-            disabled={pending}
-          />
-          <button type="submit" className="button" disabled={pending || !text.trim()}>
+        <form className={fields > 1 ? "guess-form fields" : "guess-form"} onSubmit={submit}>
+          {fields > 1 ? (
+            parts.map((part, index) => (
+              <label key={index} className="number-field">
+                <input
+                  className="guess-input"
+                  inputMode="numeric"
+                  autoComplete="off"
+                  maxLength={3}
+                  value={part}
+                  aria-label={`Hytte ${index + 1}`}
+                  disabled={pending}
+                  onChange={(event) =>
+                    setParts((current) =>
+                      current.map((value, i) => (i === index ? event.target.value : value)),
+                    )
+                  }
+                />
+              </label>
+            ))
+          ) : (
+            <>
+              <label htmlFor={inputId} className="visually-hidden">
+                Ditt svar
+              </label>
+              <input
+                id={inputId}
+                className="guess-input"
+                value={text}
+                onChange={(event) => setText(event.target.value)}
+                placeholder="Skriv svaret ditt"
+                autoComplete="off"
+                maxLength={200}
+                disabled={pending}
+              />
+            </>
+          )}
+          <button
+            type="submit"
+            className="button"
+            disabled={pending || (fields > 1 ? parts.some((part) => !part.trim()) : !text.trim())}
+          >
             Svar
           </button>
         </form>
@@ -105,8 +152,8 @@ export function Question({ day, storageKey, puzzle }: PuzzleProps<PublicQuestion
 
       <p className="puzzle-status" aria-live="polite">
         {message ??
-          (!solved && puzzle.answer === null
-            ? `Du kan prøve så mange ganger du vil. Fasiten kommer klokka ${formatTime(ANSWER_AT)}.`
+          (!solved && !exhausted && puzzle.answer === null
+            ? `Du har ${attemptLimit === null ? "så mange forsøk du vil" : `opptil ${attemptLimit} forsøk`}. Fasiten kommer klokka ${formatTime(ANSWER_AT)}.`
             : "")}
       </p>
 

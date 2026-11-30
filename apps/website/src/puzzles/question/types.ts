@@ -8,6 +8,11 @@ import type { PuzzleBase } from "../types";
 export interface QuestionContent extends PuzzleBase {
   type: "question";
   question: string;
+  /**
+   * Antall svarfelt. Uten dette er det ett felt. Tallene godtas i hvilken
+   * som helst rekkefølge, og `answer.title` er tallene med mellomrom.
+   */
+  fields?: number;
   answer: Answer;
 }
 
