@@ -14,14 +14,17 @@ export const loader = defineHandler(async () => {
   const days = doors()
     .map((door) => door.day)
     .filter((day) => doorContent(day) !== undefined);
-  const users = await db.select({ id: userTable.id, email: userTable.email }).from(userTable);
+  const users = await db.select({ id: userTable.id, name: userTable.name }).from(userTable);
   const rows = standings(users, await listResults());
+  const me = getUser();
 
   return {
-    me: getUser()?.email ?? null,
+    me: me?.id ?? null,
+    myName: me?.name ?? "",
     days,
     rows: rows.map((row) => ({
-      email: row.email,
+      id: row.id,
+      name: row.name,
       points: row.points,
       days: days.map((day) => row.byDay[day] ?? null),
     })),

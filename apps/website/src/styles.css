@@ -373,6 +373,25 @@ a {
   text-align: center;
 }
 
+.name-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: center;
+  gap: 0.75rem;
+  max-width: 32rem;
+  margin: 0 auto 2rem;
+}
+
+.name-form label {
+  display: flex;
+  flex: 1 1 14rem;
+  flex-direction: column;
+  gap: 0.3rem;
+  font-weight: 700;
+  text-align: left;
+}
+
 .board-wrap {
   max-width: 48rem;
   margin-inline: auto;

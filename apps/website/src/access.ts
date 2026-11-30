@@ -1,8 +1,13 @@
 /**
- * Koden som kreves ved registrering. Skal bare importeres fra serverkode
- * (`auth.ts`), så den ikke havner i JavaScript-en som sendes til nettleseren.
+ * Koden som brukes både ved registrering og innlogging. Skal bare importeres
+ * fra serverkode (`auth.ts`), så den ikke havner i JavaScript-en til nettleseren.
  */
 const ACCESS_CODE = "Jul2010";
+
+/** Passordet kontoen lagres med. Brukerne skriver koden, ikke et eget passord. */
+export function sharedPassword(): string {
+  return ACCESS_CODE;
+}
 
 /** `null` når koden er godkjent, ellers meldingen som skal vises. */
 export function accessCodeError(code: unknown): string | null {

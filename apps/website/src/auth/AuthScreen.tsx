@@ -2,11 +2,9 @@ import { Link } from "@void/react";
 import { type FormEvent, useState } from "react";
 import { routeUrl } from "void/routes";
 
-const MIN_PASSWORD = 8;
-
 export function AuthScreen({ mode, next }: { mode: "login" | "register"; next: string }) {
+  const [name, setName] = useState("");
   const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
   const [code, setCode] = useState("");
   const [pending, setPending] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
@@ -15,17 +13,13 @@ export function AuthScreen({ mode, next }: { mode: "login" | "register"; next: s
   async function submit(event: FormEvent) {
     event.preventDefault();
     if (pending) return;
-    if (register && password.length < MIN_PASSWORD) {
-      setMessage(`Passordet må ha minst ${MIN_PASSWORD} tegn.`);
-      return;
-    }
 
     setPending(true);
     setMessage(null);
     try {
       const error = await postAuth(
         register ? "/api/auth/sign-up/email" : "/api/auth/sign-in/email",
-        register ? { name: email, email, password, code } : { email, password },
+        register ? { name: name.trim(), email, password: code, code } : { email, password: code },
       );
       if (error) {
         setMessage(error);
@@ -49,6 +43,20 @@ export function AuthScreen({ mode, next }: { mode: "login" | "register"; next: s
       </header>
 
       <form className="auth-form" onSubmit={submit}>
+        {register && (
+          <label>
+            Navn
+            <input
+              className="guess-input"
+              type="text"
+              autoComplete="nickname"
+              required
+              maxLength={40}
+              value={name}
+              onChange={(event) => setName(event.target.value)}
+            />
+          </label>
+        )}
         <label>
           E-post
           <input
@@ -61,30 +69,16 @@ export function AuthScreen({ mode, next }: { mode: "login" | "register"; next: s
           />
         </label>
         <label>
-          Passord
+          Kode
           <input
             className="guess-input"
-            type="password"
-            autoComplete={register ? "new-password" : "current-password"}
+            type="text"
+            autoComplete="off"
             required
-            minLength={register ? MIN_PASSWORD : undefined}
-            value={password}
-            onChange={(event) => setPassword(event.target.value)}
+            value={code}
+            onChange={(event) => setCode(event.target.value)}
           />
         </label>
-        {register && (
-          <label>
-            Kode
-            <input
-              className="guess-input"
-              type="text"
-              autoComplete="off"
-              required
-              value={code}
-              onChange={(event) => setCode(event.target.value)}
-            />
-          </label>
-        )}
         <button className="button" type="submit" disabled={pending}>
           {pending ? "Vent litt…" : register ? "Opprett konto" : "Logg inn"}
         </button>
@@ -118,13 +112,17 @@ async function postAuth(path: string, body: Record<string, unknown>): Promise<st
     message?: string;
     code?: string;
   } | null;
-  if (payload?.message === "Skriv inn koden." || payload?.message === "Feil kode.") {
+  if (
+    payload?.message === "Skriv inn koden." ||
+    payload?.message === "Feil kode." ||
+    payload?.message === "Ingen konto med den e-posten."
+  ) {
     return payload.message;
   }
   if (payload?.code === "USER_ALREADY_EXISTS_USE_ANOTHER_EMAIL") {
     return "Det finnes allerede en konto med den e-posten.";
   }
-  if (payload?.code === "INVALID_EMAIL_OR_PASSWORD") return "Feil e-post eller passord.";
-  if (response.status === 400 || response.status === 401) return "Feil e-post eller passord.";
+  if (payload?.code === "INVALID_EMAIL_OR_PASSWORD" || response.status === 401) return "Feil kode.";
+  if (response.status === 400) return "Feil kode.";
   return "Noe gikk galt. Prøv igjen.";
 }

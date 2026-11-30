@@ -6,17 +6,18 @@ export interface ScoreRow {
 }
 
 export interface Standing {
-  email: string;
+  id: string;
+  name: string;
   points: number;
   /** Forsøk per luke. Mangler når deltakeren ikke har prøvd luken. */
   byDay: Record<number, { attempts: number; solved: boolean }>;
 }
 
 /** Poeng er antall løste oppgaver. Færre forsøk på de løste lukene rangeres først ved likt poeng. */
-export function standings(users: { id: string; email: string }[], rows: ScoreRow[]): Standing[] {
+export function standings(users: { id: string; name: string }[], rows: ScoreRow[]): Standing[] {
   const byUser = new Map<string, Standing>();
   for (const user of users) {
-    byUser.set(user.id, { email: user.email, points: 0, byDay: {} });
+    byUser.set(user.id, { id: user.id, name: user.name, points: 0, byDay: {} });
   }
 
   for (const row of rows) {
@@ -29,7 +30,7 @@ export function standings(users: { id: string; email: string }[], rows: ScoreRow
   return [...byUser.values()].sort((a, b) => {
     const points = b.points - a.points;
     if (points !== 0) return points;
-    return solvedAttempts(a) - solvedAttempts(b) || a.email.localeCompare(b.email, "nb");
+    return solvedAttempts(a) - solvedAttempts(b) || a.name.localeCompare(b.name, "nb");
   });
 }
 

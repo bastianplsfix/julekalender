@@ -2,26 +2,26 @@ import { Link } from "@void/react";
 import { useEffect, useState } from "react";
 import { auth } from "void/client";
 
-/** Viser e-posten og utlogging når det finnes en sesjon. */
+/** Viser navnet og utlogging når det finnes en sesjon. */
 export function AccountBar() {
-  const [email, setEmail] = useState<string | null>(null);
+  const [name, setName] = useState<string | null>(null);
 
   useEffect(() => {
     let active = true;
     void auth.getSession().then((session) => {
-      if (active) setEmail(session.data?.user.email ?? null);
+      if (active) setName(session.data?.user.name ?? null);
     });
     return () => {
       active = false;
     };
   }, []);
 
-  if (!email) return null;
+  if (!name) return null;
 
   return (
     <p className="account-bar">
       <Link href="/ledertavle">Ledertavle</Link>
-      <span>{email}</span>
+      <span>{name}</span>
       <button
         type="button"
         className="link-button"
