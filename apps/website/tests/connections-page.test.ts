@@ -27,12 +27,12 @@ describe("Connections-luke", () => {
     const page = await loadDoor1("2026-12-01T10:00");
     expect(page).toContain("SLEDE");
     expect(page).not.toContain("Julenissen");
-    expect(page).toContain('"answerPending":true');
+    expect(page).toContain('"refreshAt":"2026-12-01T14:00:00.000Z"');
   });
 
   it("sender fasiten fra klokka 15:00", async () => {
     const page = await loadDoor1("2026-12-01T15:00");
     expect(page).toContain("Julenissen");
-    expect(page).toContain('"answerPending":false');
+    expect(page).toContain('"refreshAt":null');
   });
 });

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vite-plus/test";
-import { isCorrectGuess } from "../src/answer";
+import { isCorrectGuess } from "../src/puzzles/answer";
 
 const answer = { title: "Hjem alene", accept: ["Home Alone"] };
 

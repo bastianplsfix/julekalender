@@ -24,5 +24,14 @@
     "erasableSyntaxOnly": true,
     "noFallthroughCasesInSwitch": true
   },
-  "include": ["pages", "routes", "src", "tests", "env.ts", "vite.config.ts", "void.config.ts"]
+  "include": [
+    "middleware",
+    "pages",
+    "routes",
+    "src",
+    "tests",
+    "env.ts",
+    "vite.config.ts",
+    "void.config.ts"
+  ]
 }

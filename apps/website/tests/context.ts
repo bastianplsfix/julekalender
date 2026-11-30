@@ -1,7 +1,7 @@
 import { vi } from "vite-plus/test";
 import { parseOsloTime } from "../src/clock";
 
-interface Request {
+interface FakeRequest {
   path: string;
   params?: Record<string, string>;
   headers?: Record<string, string>;
@@ -10,13 +10,16 @@ interface Request {
 }
 
 /** En minimal Hono-kontekst for å kalle loadere og ruter direkte. */
-export function fakeContext({ path, params = {}, headers = {}, body }: Request) {
+export function fakeContext({ path, params = {}, headers = {}, body }: FakeRequest) {
   const lowerHeaders = Object.fromEntries(
     Object.entries(headers).map(([name, value]) => [name.toLowerCase(), value]),
   );
+  const url = `https://julekalender.test${path}`;
   return {
     req: {
-      url: `https://julekalender.test${path}`,
+      url,
+      raw: new Request(url, { headers }),
+      query: (name: string) => new URL(url).searchParams.get(name) ?? undefined,
       param: (name?: string) => (name === undefined ? params : params[name]),
       header: (name: string) => lowerHeaders[name.toLowerCase()],
       json: async () => body,

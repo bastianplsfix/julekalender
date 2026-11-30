@@ -37,7 +37,9 @@ release. Add a tool name to select part of the graph. For example, run
 
 ## Julekalender
 
-- Door content lives in `apps/website/src/doors/` and must only be imported from `.server.ts` files, so it never reaches the browser before the door opens.
-- Opening rules (workdays 1–23 December, 10:00 Europe/Oslo, Connections answers at 15:00) live in `apps/website/src/calendar.ts`.
-- Picture-guessing doors (`type: "frames"`) never send the answer with the page; guesses are checked by `routes/api/luke/[dag]/gjett.ts`.
-- Frame images live in R2 (`void/storage`), keyed `mappe/navn` without extension. They are served only after the door opens by `routes/api/luke/[dag]/bilder/[nr].ts`, and uploaded from the gitignored `apps/website/bilder/` folder with `scripts/last-opp-bilder.ts` (protected by the `ADMIN_TOKEN` secret).
+- Door content lives in `apps/website/src/doors/` (one file per door, registered in `index.ts`) and must only be imported from server code (`.server.ts`, `routes/`), so it never reaches the browser before the door opens.
+- Opening rules (workdays 1–23 December, 10:00 Europe/Oslo, answers at 15:00) live in `apps/website/src/calendar.ts`.
+- Always get the current time with `requestTime(c.req.raw)` from `src/clock.ts`. In dev it honours `?now=` and the `julekalender-now` cookie (set by `middleware/01.dev-time.ts`, controlled from `src/dev/DevPanel.tsx`); in production it is always the server clock.
+- Each puzzle type is a folder in `apps/website/src/puzzles/<type>/` with `types.ts`, `server.ts` (a `PuzzleServer`: `toPublic`, `validate`, optional `check` and `images`) and a client component. Types are registered in `src/puzzles/types.ts`, `server.ts` and `client.tsx`; pages, routes and tests go through those registries and must not branch on puzzle type.
+- Answers are checked server-side by `routes/api/luke/[dag]/gjett.ts` (dispatching to the type's `check`); `toPublic` must not include the answer until the type wants to show it.
+- Images live in R2 (`void/storage`), keyed `mappe/navn` without extension. They are served only after the door opens by `routes/api/luke/[dag]/bilder/[nr].ts`, and uploaded from the gitignored `apps/website/bilder/` folder with `scripts/last-opp-bilder.ts` (protected by the `ADMIN_TOKEN` secret).

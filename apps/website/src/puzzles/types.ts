@@ -1,0 +1,66 @@
+/**
+ * Felles typer for oppgavene i lukene. Hver oppgavetype har en egen mappe her med
+ * `types.ts`, `server.ts` og en komponent. Se README for hvordan du lager en ny type.
+ */
+import type { ConnectionsContent, PublicConnections } from "./connections/types";
+import type { FramesContent, PublicFrames } from "./frames/types";
+import type { PublicQuestion, QuestionContent } from "./question/types";
+
+/** Felles for innholdet i alle oppgavetyper. */
+export interface PuzzleBase {
+  /** Overskriften, som også står på luken i kalenderen når den er åpnet. */
+  title: string;
+  /** Linjen under overskriften. */
+  intro: string;
+  /** Linjene som står under oppgaven. */
+  notes?: string[];
+}
+
+/** Innholdet i en luke, med fasit. Finnes bare på serveren. */
+export type DoorContent = ConnectionsContent | FramesContent | QuestionContent;
+
+export type PuzzleType = DoorContent["type"];
+
+/** Den delen av innholdet som kan sendes til nettleseren. */
+export type PublicPuzzle = PublicConnections | PublicFrames | PublicQuestion;
+
+/** Det en oppgavetype får vite om luken når siden lages. */
+export interface PuzzleContext {
+  day: number;
+  /** Når fasiten for luken skal vises (klokka 15:00 samme dag). */
+  answerAt: Date;
+  answerRevealed: boolean;
+}
+
+/** Serverdelen av en oppgavetype. Ligger i `<type>/server.ts`. */
+export interface PuzzleServer<C extends DoorContent, P extends PublicPuzzle> {
+  /**
+   * Det som sendes med siden. Ta bare med fasiten når typen vil vise den. `refreshAt`
+   * er når siden skal hente seg selv på nytt, for eksempel når fasiten blir synlig.
+   */
+  toPublic(content: C, context: PuzzleContext): { puzzle: P; refreshAt: Date | null };
+  /**
+   * Sjekker et svar sendt til `POST /api/luke/[dag]/gjett`. `input` er JSON-innholdet
+   * og kan være hva som helst. Typer uten svarsjekk på serveren lar den være.
+   */
+  check?(content: C, input: Record<string, unknown>): object;
+  /** R2-nøklene til bildene, i rekkefølgen de hentes fra `/api/luke/[dag]/bilder/[nr]`. */
+  images?(content: C): string[];
+  /** Feil i innholdet, som en liste med meldinger. Testene kjører den på alle lukene. */
+  validate(content: C): string[];
+}
+
+/** Det klientkomponenten til en oppgavetype får. */
+export interface PuzzleProps<P extends PublicPuzzle = PublicPuzzle> {
+  day: number;
+  /** Nøkkel i `localStorage` for fremgangen i denne luken. */
+  storageKey: string;
+  puzzle: P;
+}
+
+/** Svaret fra svarsjekken for typer som gjetter på ett svar. */
+export interface GuessResult {
+  correct: boolean;
+  /** Svaret, når det er gjettet riktig eller spillet er over. Ellers `null`. */
+  answer: string | null;
+}

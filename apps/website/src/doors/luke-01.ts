@@ -1,4 +1,4 @@
-import type { FramesDoor } from "./types";
+import type { FramesContent } from "../puzzles/frames/types";
 
 // Demoinnhold. Bytt ut bildene og svaret med det ekte innholdet før luken åpner.
 // Bildene ligger i R2 og lastes opp fra bilder/luke-01/ med scripts/last-opp-bilder.ts.
@@ -15,4 +15,4 @@ export default {
     title: "Snømann",
     accept: ["Snowman", "Snømannen"],
   },
-} satisfies FramesDoor;
+} satisfies FramesContent;

@@ -1,5 +1,8 @@
 import { useEffect, useState } from "react";
-import type { ConnectionsDoor, GroupColor } from "../doors/types";
+import { loadProgress, saveProgress } from "../browser";
+import { Notes } from "../Notes";
+import type { PuzzleProps } from "../types";
+import type { GroupColor, PublicConnections } from "./types";
 
 const COLORS: GroupColor[] = ["yellow", "green", "blue", "purple"];
 
@@ -12,14 +15,7 @@ const COLOR_NAMES: Record<GroupColor, string> = {
 
 type Marks = Partial<Record<string, GroupColor>>;
 
-interface Props {
-  /** Nøkkel i `localStorage` for markeringene på dette brettet. */
-  storageKey: string;
-  puzzle: Omit<ConnectionsDoor, "answer">;
-  answer: ConnectionsDoor["answer"] | null;
-}
-
-export function Connections({ storageKey, puzzle, answer }: Props) {
+export function Connections({ storageKey, puzzle }: PuzzleProps<PublicConnections>) {
   const [marks, setMarks] = useState<Marks>({});
 
   // Markeringene leses først etter hydrering, så server og nettleser rendrer likt.
@@ -27,7 +23,7 @@ export function Connections({ storageKey, puzzle, answer }: Props) {
 
   function update(next: Marks) {
     setMarks(next);
-    save(storageKey, next);
+    saveProgress(storageKey, next);
   }
 
   function cycle(word: string) {
@@ -42,13 +38,7 @@ export function Connections({ storageKey, puzzle, answer }: Props) {
   const hasMarks = Object.keys(marks).length > 0;
 
   return (
-    <article className="connections">
-      <header className="masthead">
-        <p className="kicker">Julekalender</p>
-        <h1 className="title title-xl">{puzzle.title}</h1>
-        <p className="lede">{puzzle.intro}</p>
-      </header>
-
+    <>
       <ul className="tiles" aria-label="Ord">
         {puzzle.words.map((word) => {
           const color = marks[word];
@@ -80,11 +70,11 @@ export function Connections({ storageKey, puzzle, answer }: Props) {
         )}
       </p>
 
-      {answer ? (
+      {puzzle.answer ? (
         <section className="answer" aria-labelledby="fasit">
           <h2 id="fasit">Fasit</h2>
           <ol className="groups">
-            {answer.groups.map((group) => (
+            {puzzle.answer.groups.map((group) => (
               <li key={group.title} className="group" data-color={group.color}>
                 <strong>{group.title}</strong>
                 <span>{group.words.join(", ")}</span>
@@ -93,33 +83,16 @@ export function Connections({ storageKey, puzzle, answer }: Props) {
           </ol>
         </section>
       ) : (
-        <div className="notes">
-          {puzzle.notes.map((note) => (
-            <p key={note}>{note}</p>
-          ))}
-        </div>
+        <Notes notes={puzzle.notes} />
       )}
-    </article>
+    </>
   );
 }
 
 function load(key: string): Marks {
-  try {
-    const stored = localStorage.getItem(key);
-    const parsed: unknown = stored ? JSON.parse(stored) : {};
-    if (!parsed || typeof parsed !== "object") return {};
-    return Object.fromEntries(
-      Object.entries(parsed).filter(([, color]) => COLORS.includes(color as GroupColor)),
-    ) as Marks;
-  } catch {
-    return {};
-  }
-}
-
-function save(key: string, marks: Marks): void {
-  try {
-    localStorage.setItem(key, JSON.stringify(marks));
-  } catch {
-    // Privat modus eller full lagring: markeringene varer bare til siden lukkes.
-  }
+  const stored = loadProgress(key);
+  if (!stored || typeof stored !== "object") return {};
+  return Object.fromEntries(
+    Object.entries(stored).filter(([, color]) => COLORS.includes(color as GroupColor)),
+  ) as Marks;
 }

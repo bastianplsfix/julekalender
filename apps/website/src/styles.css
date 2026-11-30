@@ -529,24 +529,24 @@ a {
   outline-offset: 2px;
 }
 
-.frames-status {
+.puzzle-status {
   min-height: 1.5em;
   margin: 0.75rem 0 0;
   color: var(--muted);
   text-align: center;
 }
 
-.frames-result {
+.puzzle-result {
   margin-top: 1.5rem;
   font-size: clamp(1rem, 2.4vw, 1.25rem);
   text-align: center;
 }
 
-.frames-result p {
+.puzzle-result p {
   margin: 0 0 0.75rem;
 }
 
-.frames-result-title {
+.puzzle-result-title {
   font-size: clamp(1.5rem, 4vw, 2.25rem);
   font-weight: 800;
 }
@@ -604,4 +604,16 @@ a {
   padding: 1rem;
   color: var(--muted);
   text-align: center;
+}
+
+/* Spørsmål */
+
+.question {
+  max-width: 40rem;
+  margin: 0 auto;
+  font-size: clamp(1.25rem, 3.2vw, 1.75rem);
+  font-weight: 600;
+  line-height: 1.4;
+  text-align: center;
+  text-wrap: balance;
 }

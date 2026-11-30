@@ -14,28 +14,26 @@ når luken åpner, oppdateres den av seg selv.
 
 Tidspunktene og årstallet står i `apps/website/src/calendar.ts`.
 
-## Lukeformater
+## Oppgavetyper
 
-**Bildegåte** (`type: "frames"`, se `src/doors/luke-01.ts`): Man ser ett bilde og skal gjette
-svaret. Hvert feil svar, eller et tomt svar («Hopp over»), viser neste bilde, og man kan bla
-tilbake mellom bildene man har låst opp. Etter seks forsøk vises svaret. Gjettene sjekkes på
-serveren (`routes/api/luke/[dag]/gjett.ts`), så svaret ligger aldri i siden. Store og små
-bokstaver, tegnsetting, æøå og årstall spiller ingen rolle, og du kan legge inn flere godkjente
-svar i `accept`. Når spillet er over, kan man kopiere resultatet og dele det.
+Hver luke har én oppgave. Alle svar sjekkes på serveren, så fasiten ligger aldri i siden før
+den skal vises. Store og små bokstaver, tegnsetting, æøå og årstall spiller ingen rolle når
+svar sjekkes, og du kan legge inn flere godkjente svar i `accept`.
 
-Bildene ligger i Cloudflare R2 og hentes gjennom appen (`routes/api/luke/[dag]/bilder/[nr].ts`),
-som bare viser dem når luken har åpnet. Spillerne ser aldri filnavn eller R2-nøkler, bare
-`/api/luke/1/bilder/1` og så videre.
+| Type          | Eksempel                     | Slik fungerer den                                                                                                                                                |
+| ------------- | ---------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `frames`      | `src/doors/luke-01.ts`       | Bildegåte: gjett svaret ut fra opptil seks bilder. Hvert feil svar, eller «Hopp over», viser neste bilde. Svaret vises når spillet er over. Bildene ligger i R2. |
+| `question`    | `src/doors/luke-02.ts`       | Spørsmål: skriv inn svaret, så mange forsøk du vil. Fasiten vises klokka 15:00.                                                                                  |
+| `connections` | `src/doors/connections-1.ts` | Fire grupper med fire ord. Man fargelegger selv, og fasiten vises klokka 15:00. Ligger ikke i noen luke ennå.                                                    |
 
-**Connections** (`type: "connections"`, se `src/doors/connections-1.ts`): Fire grupper med fire
-ord. Fasiten vises klokka 15:00 samme dag. `connections-1.ts` er ferdig, men ligger ikke i noen
-luke ennå.
+Hvilke felt hver type har, står i `src/puzzles/<type>/types.ts`.
 
 ## Legge til innhold i en luke
 
-1. Lag en fil i `apps/website/src/doors/`, for eksempel `luke-02.ts`.
-2. Registrer den i `apps/website/src/doors/index.ts` under datoen i desember: `2: luke02`.
-3. Kjør `vp test`. Testene sjekker innholdet, for eksempel at brettet har 16 ord.
+1. Lag en fil i `apps/website/src/doors/`, for eksempel `luke-03.ts`, og kopier et av eksemplene.
+2. Registrer den i `apps/website/src/doors/index.ts` under datoen i desember: `3: luke03`.
+3. Kjør `vp test`. Testene sjekker alt innholdet, for eksempel at et Connections-brett har
+   16 ord, og at alle svar faktisk kan gjettes.
 
 ### Bilder til en bildegåte
 
@@ -55,6 +53,24 @@ spoilere ikke havner i repoet. Ta vare på bildene et annet sted.
 Innholdet må bare importeres fra serverkode (`.server.ts` og `routes/`), ellers havner det i
 JavaScript-koden som sendes til nettleseren.
 
+## Lage en ny oppgavetype
+
+En oppgavetype er en mappe i `apps/website/src/puzzles/<type>/` med tre filer:
+
+- `types.ts`: innholdet med fasit (`<Type>Content`, med `type: "<type>"`), og det som kan
+  sendes til nettleseren (`Public<Type>`).
+- `server.ts`: et `PuzzleServer`-objekt (se `src/puzzles/types.ts`):
+  - `toPublic` bestemmer hva som sendes med siden, og om fasiten er med.
+  - `validate` finner feil i innholdet.
+  - `check` (valgfri) sjekker svar sendt til `POST /api/luke/[dag]/gjett`.
+  - `images` (valgfri) gir R2-nøklene som `/api/luke/[dag]/bilder/[nr]` viser.
+- `<Type>.tsx`: komponenten som viser oppgaven. Den får `PuzzleProps` med `day`,
+  `storageKey` og `puzzle`. Hjelpere for svar og lagring ligger i `src/puzzles/browser.ts`.
+
+Legg så typen til i `DoorContent` og `PublicPuzzle` i `src/puzzles/types.ts`, og registrer den i
+`src/puzzles/server.ts` og `src/puzzles/client.tsx`. Typesjekken feiler hvis den mangler et av
+stedene. Overskrift, låsing, tidspunkter, API-rutene og kalenderen fungerer da uten flere endringer.
+
 ## Utvikling
 
 ```bash
@@ -70,17 +86,27 @@ echo "ADMIN_TOKEN=$(openssl rand -hex 32)" > .env
 vpx scripts/last-opp-bilder.ts
 ```
 
-Åpne `http://localhost:6767`. I utvikling kan du late som det er et annet tidspunkt med
-`?now=` (norsk tid), for eksempel:
+Åpne `http://localhost:6767`.
 
-- `http://localhost:6767/?now=2026-12-08T11:00`
-- `http://localhost:6767/luke/1?now=2026-12-01T09:59` (stengt)
-- `http://localhost:6767/luke/1?now=2026-12-01T10:00` (åpen)
+### Teste lukene på et annet tidspunkt
 
-Forsøkene lagres i nettleseren. Vil du spille luke 1 på nytt, sletter du
-`julekalender:2026:luke-1` under Local Storage i utviklerverktøyene.
+Nederst i hjørnet er det et **dev-panel**. Der velger du dag og trykker «09:59 stengt»,
+«10:00 åpen» eller «15:00 fasit», og du kan nullstille fremgangen i en luke eller i alle.
 
-`?now=` virker ikke i produksjon.
+Du kan også skrive `?now=` bak en hvilken som helst adresse (norsk tid):
+
+| `?now=`            | Betyr                                    |
+| ------------------ | ---------------------------------------- |
+| `7`                | 7. desember kl. 10:00, når luken åpner   |
+| `7T09:59`          | Rett før luken åpner                     |
+| `7T15`             | 7. desember kl. 15:00, når fasiten vises |
+| `24`               | Julaften, alle lukene er åpne            |
+| `2026-12-07T10:00` | Et fullt tidspunkt                       |
+| `ekte`             | Tilbake til ekte tid                     |
+
+Tidspunktet huskes i en cookie, så det gjelder videre når du klikker deg rundt, og for bilder
+og svarsjekk. Panelet viser hvilket tidspunkt du ser. Verken panelet, `?now=` eller cookien
+finnes i produksjon.
 
 ## Sjekk og test
 

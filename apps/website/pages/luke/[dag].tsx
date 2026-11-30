@@ -1,19 +1,15 @@
 import { Link } from "@void/react";
 import { routeUrl } from "void/routes";
 import { OPENS_AT, formatDate, formatTime } from "../../src/calendar";
-import { Connections } from "../../src/components/Connections";
-import { Frames } from "../../src/components/Frames";
+import { progressKey } from "../../src/puzzles/browser";
+import { Puzzle } from "../../src/puzzles/client";
 import { useRefreshAt } from "../../src/useRefreshAt";
 import type { Props } from "./[dag].server";
 
 export default function DoorPage(props: Props) {
   // Lås opp luken eller vis fasiten når tiden er inne, uten at man må laste siden selv.
   const refreshAt =
-    props.status === "locked"
-      ? props.opensAt
-      : props.status === "open" && props.answerPending
-        ? props.answerAt
-        : null;
+    props.status === "locked" ? props.opensAt : props.status === "open" ? props.refreshAt : null;
   useRefreshAt(refreshAt, props.now);
 
   return (
@@ -59,20 +55,11 @@ export default function DoorPage(props: Props) {
         </header>
       )}
 
-      {props.status === "open" && props.puzzle.type === "connections" && (
-        <Connections
-          key={props.day}
-          storageKey={`julekalender:${props.opensAt.getUTCFullYear()}:luke-${props.day}`}
-          puzzle={props.puzzle}
-          answer={props.answer}
-        />
-      )}
-
-      {props.status === "open" && props.puzzle.type === "frames" && (
-        <Frames
+      {props.status === "open" && (
+        <Puzzle
           key={props.day}
           day={props.day}
-          storageKey={`julekalender:${props.opensAt.getUTCFullYear()}:luke-${props.day}`}
+          storageKey={progressKey(props.day)}
           puzzle={props.puzzle}
         />
       )}
