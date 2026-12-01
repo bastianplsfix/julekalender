@@ -10,11 +10,12 @@ const all: { name: string; content: DoorContent }[] = doors().flatMap((door) => 
 });
 
 describe("innhold", () => {
-  it("har en bildegåte i luke 1, et spørsmål i luke 2 og Connections i luke 3 og 16", () => {
+  it("har en bildegåte i luke 1, et spørsmål i luke 2 og Connections i luke 3, 16 og 23", () => {
     expect(doorContent(1)?.type).toBe("frames");
     expect(doorContent(2)?.type).toBe("question");
     expect(doorContent(3)?.type).toBe("connections");
     expect(doorContent(16)?.type).toBe("connections");
+    expect(doorContent(23)?.type).toBe("connections");
   });
 
   it("gir høyst 24 forsøk, og bildegåten stopper når bildene er brukt opp", () => {
