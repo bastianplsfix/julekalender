@@ -31,7 +31,7 @@ export default {
     groups: [
       {
         color: "yellow",
-        title: "Kundene våre (SpareBank 1 …)",
+        title: "Selskapene våre (SpareBank 1 …)",
         words: ["NORD", "SØR", "MIDT", "ØST"],
       },
       { color: "green", title: "Scrum-hverdagen", words: ["SPRINT", "RETRO", "STANDUP", "DEMO"] },
