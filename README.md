@@ -20,18 +20,18 @@ Hver luke har én oppgave. Alle svar sjekkes på serveren, så fasiten ligger al
 den skal vises. Store og små bokstaver, tegnsetting, æøå og årstall spiller ingen rolle når
 svar sjekkes, og du kan legge inn flere godkjente svar i `accept`.
 
-| Type          | Eksempel                     | Slik fungerer den                                                                                                                                                |
-| ------------- | ---------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `frames`      | `src/doors/luke-01.ts`       | Bildegåte: gjett svaret ut fra opptil seks bilder. Hvert feil svar, eller «Hopp over», viser neste bilde. Svaret vises når spillet er over. Bildene ligger i R2. |
-| `question`    | `src/doors/luke-02.ts`       | Spørsmål: skriv inn svaret, så mange forsøk du vil. Fasiten vises klokka 15:00.                                                                                  |
-| `connections` | `src/doors/connections-1.ts` | Fire grupper med fire ord. Man fargelegger selv, og fasiten vises klokka 15:00. Ligger ikke i noen luke ennå.                                                    |
+| Type          | Eksempel               | Slik fungerer den                                                                                                                                                                              |
+| ------------- | ---------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `frames`      | `src/doors/luke-01.ts` | Bildegåte: gjett svaret ut fra opptil seks bilder. Hvert feil svar, eller «Hopp over», viser neste bilde. Svaret vises når spillet er over. Bildene ligger i R2.                               |
+| `question`    | `src/doors/luke-03.ts` | Spørsmål: skriv inn svaret, så mange forsøk du vil. Fasiten vises klokka 15:00.                                                                                                                |
+| `connections` | `src/doors/luke-02.ts` | Fire grupper med fire ord. Velg fire ord og send inn. En riktig gruppe koster ingenting, og man får vite når man er ett ord unna. Etter fire feil er spillet over. Fasiten vises klokka 15:00. |
 
 Hvilke felt hver type har, står i `src/puzzles/<type>/types.ts`.
 
 ## Legge til innhold i en luke
 
-1. Lag en fil i `apps/website/src/doors/`, for eksempel `luke-03.ts`, og kopier et av eksemplene.
-2. Registrer den i `apps/website/src/doors/index.ts` under datoen i desember: `3: luke03`.
+1. Lag en fil i `apps/website/src/doors/`, for eksempel `luke-04.ts`, og kopier et av eksemplene.
+2. Registrer den i `apps/website/src/doors/index.ts` under datoen i desember: `4: luke04`.
 3. Kjør `vp test`. Testene sjekker alt innholdet, for eksempel at et Connections-brett har
    16 ord, og at alle svar faktisk kan gjettes.
 
@@ -62,7 +62,8 @@ En oppgavetype er en mappe i `apps/website/src/puzzles/<type>/` med tre filer:
 - `server.ts`: et `PuzzleServer`-objekt (se `src/puzzles/types.ts`):
   - `toPublic` bestemmer hva som sendes med siden, og om fasiten er med.
   - `validate` finner feil i innholdet.
-  - `check` (valgfri) sjekker svar sendt til `POST /api/luke/[dag]/gjett`.
+  - `check` (valgfri) sjekker svar sendt til `POST /api/luke/[dag]/gjett`. Et svar med
+    `partial: true` er et riktig delsvar og bruker ikke et forsøk.
   - `images` (valgfri) gir R2-nøklene som `/api/luke/[dag]/bilder/[nr]` viser.
 - `<Type>.tsx`: komponenten som viser oppgaven. Den får `PuzzleProps` med `day`,
   `storageKey` og `puzzle`. Hjelpere for svar og lagring ligger i `src/puzzles/browser.ts`.

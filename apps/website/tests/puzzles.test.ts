@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vite-plus/test";
-import connections1 from "../src/doors/connections-1";
+import luke02 from "../src/doors/luke-02";
 import type { ConnectionsContent } from "../src/puzzles/connections/types";
 import type { FramesContent } from "../src/puzzles/frames/types";
 import type { QuestionContent } from "../src/puzzles/question/types";
@@ -96,7 +96,7 @@ describe("spørsmål", () => {
 });
 
 describe("connections", () => {
-  const content: ConnectionsContent = connections1;
+  const content: ConnectionsContent = luke02;
 
   it("sender fasiten først når den er ute", () => {
     const hidden = toPublic(content, before);
@@ -108,8 +108,69 @@ describe("connections", () => {
     expect(shown.refreshAt).toBeNull();
   });
 
-  it("sjekker ikke svar på serveren", () => {
-    expect(checkGuess(content, { guess: "SLEDE" })).toBeUndefined();
+  const [yellow, green, blue, purple] = content.answer.groups.map((group) => group.words) as [
+    string[],
+    string[],
+    string[],
+    string[],
+  ];
+
+  it("godtar en riktig gruppe som delsvar, uansett rekkefølge på ordene", () => {
+    expect(checkGuess(content, { guess: [...yellow].reverse() })).toEqual({
+      correct: false,
+      partial: true,
+      group: content.answer.groups[0],
+      oneAway: false,
+      answer: null,
+    });
+  });
+
+  it("sier fra når tre av fire ord hører sammen", () => {
+    const guess = [...yellow.slice(0, 3), green[0]];
+    expect(checkGuess(content, { guess })).toMatchObject({
+      correct: false,
+      partial: false,
+      group: null,
+      oneAway: true,
+    });
+    expect(
+      checkGuess(content, { guess: [yellow[0], yellow[1], green[0], green[1]] }),
+    ).toMatchObject({ group: null, oneAway: false });
+  });
+
+  it("er løst når den siste gruppen sendes inn, og gir da hele fasiten", () => {
+    expect(checkGuess(content, { guess: purple, found: [yellow, green, blue] })).toEqual({
+      correct: true,
+      partial: false,
+      group: content.answer.groups[3],
+      oneAway: false,
+      answer: content.answer,
+    });
+  });
+
+  it("teller bare funnede grupper som stemmer med fasiten", () => {
+    const forged = [yellow, [...green.slice(0, 3), blue[0]], [...blue.slice(1), green[3]]];
+    expect(checkGuess(content, { guess: purple, found: forged })).toMatchObject({
+      correct: false,
+      partial: true,
+    });
+    expect(checkGuess(content, { guess: purple, found: [yellow, yellow, yellow] })).toMatchObject({
+      correct: false,
+    });
+  });
+
+  it("gir fasiten etter siste feil, men ikke når siste forsøk er en riktig gruppe", () => {
+    const wrong = [yellow[0], green[0], blue[0], purple[0]];
+    expect(checkGuess(content, { guess: wrong, last: true })).toMatchObject({
+      answer: content.answer,
+    });
+    expect(checkGuess(content, { guess: yellow, last: true })).toMatchObject({ answer: null });
+  });
+
+  it("regner ugyldige gjett som feil", () => {
+    for (const guess of ["SLEDE", [yellow[0], yellow[0], yellow[1], yellow[2]], yellow.slice(1)]) {
+      expect(checkGuess(content, { guess })).toMatchObject({ correct: false, group: null });
+    }
   });
 
   it("finner feil i innholdet", () => {
