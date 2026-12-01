@@ -65,21 +65,15 @@ async function recordAttempt(
   });
   if (!result) return undefined;
 
-  await saveResult({
-    userId,
-    day: open.door.day,
-    attempts,
-    solved: isCorrect(result),
-  });
+  if (!result.partial) {
+    await saveResult({ userId, day: open.door.day, attempts, solved: result.correct });
+  }
   return result;
-}
-
-function isCorrect(result: object): boolean {
-  return "correct" in result && result.correct === true;
 }
 
 /** Tomt felt, som «Hopp over» i bildegåten. */
 function skipped(input: Record<string, unknown>): boolean {
+  if (Array.isArray(input.guess)) return input.guess.length === 0;
   const guess = typeof input.guess === "string" ? input.guess.trim() : "";
   if (guess) return false;
   return (

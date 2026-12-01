@@ -41,9 +41,10 @@ export interface PuzzleServer<C extends DoorContent, P extends PublicPuzzle> {
   toPublic(content: C, context: PuzzleContext): { puzzle: P; refreshAt: Date | null };
   /**
    * Sjekker et svar sendt til `POST /api/luke/[dag]/gjett`. `input` er JSON-innholdet
-   * og kan være hva som helst. Typer uten svarsjekk på serveren lar den være.
+   * og kan være hva som helst. For innloggede setter ruten `input.last` til om dette
+   * er siste forsøk, hvis gjettet bruker et. Typer uten svarsjekk lar den være.
    */
-  check?(content: C, input: Record<string, unknown>): object;
+  check?(content: C, input: Record<string, unknown>): CheckResult;
   /** Hvor mange forsøk oppgaven har. Uten grense kan man gjette til den er løst. */
   attemptLimit?(content: C): number;
   /**
@@ -69,9 +70,16 @@ export interface PuzzleProps<P extends PublicPuzzle = PublicPuzzle> {
   attemptLimit?: number | null;
 }
 
-/** Svaret fra svarsjekken for typer som gjetter på ett svar. */
-export interface GuessResult {
+/** Det ruten leser av svaret fra `check`. Typene legger til det klienten trenger. */
+export interface CheckResult {
+  /** Oppgaven er løst. */
   correct: boolean;
+  /** Et riktig delsvar som ikke løser oppgaven. Det bruker ikke et forsøk. */
+  partial?: boolean;
+}
+
+/** Svaret fra svarsjekken for typer som gjetter på ett svar. */
+export interface GuessResult extends CheckResult {
   /** Svaret, når det er gjettet riktig eller spillet er over. Ellers `null`. */
   answer: string | null;
 }
