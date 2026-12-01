@@ -23,15 +23,15 @@ svar sjekkes, og du kan legge inn flere godkjente svar i `accept`.
 | Type          | Eksempel               | Slik fungerer den                                                                                                                                                                              |
 | ------------- | ---------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `frames`      | `src/doors/luke-01.ts` | Bildegåte: gjett svaret ut fra opptil seks bilder. Hvert feil svar, eller «Hopp over», viser neste bilde. Svaret vises når spillet er over. Bildene ligger i R2.                               |
-| `question`    | `src/doors/luke-02.ts` | Spørsmål: skriv inn svaret, så mange forsøk du vil. Fasiten vises klokka 15:00.                                                                                                                |
-| `connections` | `src/doors/luke-03.ts` | Fire grupper med fire ord. Velg fire ord og send inn. En riktig gruppe koster ingenting, og man får vite når man er ett ord unna. Etter fire feil er spillet over. Fasiten vises klokka 15:00. |
+| `question`    | `src/doors/luke-03.ts` | Spørsmål: skriv inn svaret, så mange forsøk du vil. Fasiten vises klokka 15:00.                                                                                                                |
+| `connections` | `src/doors/luke-02.ts` | Fire grupper med fire ord. Velg fire ord og send inn. En riktig gruppe koster ingenting, og man får vite når man er ett ord unna. Etter fire feil er spillet over. Fasiten vises klokka 15:00. |
 
 Hvilke felt hver type har, står i `src/puzzles/<type>/types.ts`.
 
 ## Legge til innhold i en luke
 
-1. Lag en fil i `apps/website/src/doors/`, for eksempel `luke-03.ts`, og kopier et av eksemplene.
-2. Registrer den i `apps/website/src/doors/index.ts` under datoen i desember: `3: luke03`.
+1. Lag en fil i `apps/website/src/doors/`, for eksempel `luke-04.ts`, og kopier et av eksemplene.
+2. Registrer den i `apps/website/src/doors/index.ts` under datoen i desember: `4: luke04`.
 3. Kjør `vp test`. Testene sjekker alt innholdet, for eksempel at et Connections-brett har
    16 ord, og at alle svar faktisk kan gjettes.
 

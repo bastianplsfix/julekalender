@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vite-plus/test";
-import luke03 from "../src/doors/luke-03";
+import luke02 from "../src/doors/luke-02";
 import type { ConnectionsContent } from "../src/puzzles/connections/types";
 import type { FramesContent } from "../src/puzzles/frames/types";
 import type { QuestionContent } from "../src/puzzles/question/types";
@@ -96,7 +96,7 @@ describe("spørsmål", () => {
 });
 
 describe("connections", () => {
-  const content: ConnectionsContent = luke03;
+  const content: ConnectionsContent = luke02;
 
   it("sender fasiten først når den er ute", () => {
     const hidden = toPublic(content, before);
