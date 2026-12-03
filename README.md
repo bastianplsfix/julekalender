@@ -20,11 +20,12 @@ Hver luke har én oppgave. Alle svar sjekkes på serveren, så fasiten ligger al
 den skal vises. Store og små bokstaver, tegnsetting, æøå og årstall spiller ingen rolle når
 svar sjekkes, og du kan legge inn flere godkjente svar i `accept`.
 
-| Type          | Eksempel               | Slik fungerer den                                                                                                                                                                              |
-| ------------- | ---------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `frames`      | `src/doors/luke-01.ts` | Bildegåte: gjett svaret ut fra opptil seks bilder. Hvert feil svar, eller «Hopp over», viser neste bilde. Svaret vises når spillet er over. Bildene ligger i R2.                               |
-| `question`    | `src/doors/luke-03.ts` | Spørsmål: skriv inn svaret, så mange forsøk du vil. Fasiten vises klokka 15:00.                                                                                                                |
-| `connections` | `src/doors/luke-02.ts` | Fire grupper med fire ord. Velg fire ord og send inn. En riktig gruppe koster ingenting, og man får vite når man er ett ord unna. Etter fire feil er spillet over. Fasiten vises klokka 15:00. |
+| Type          | Eksempel               | Slik fungerer den                                                                                                                                                                                                                                          |
+| ------------- | ---------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `frames`      | `src/doors/luke-01.ts` | Bildegåte: gjett svaret ut fra opptil seks bilder. Hvert feil svar, eller «Hopp over», viser neste bilde. Svaret vises når spillet er over. Bildene ligger i R2.                                                                                           |
+| `question`    | `src/doors/luke-03.ts` | Spørsmål: skriv inn svaret, så mange forsøk du vil. Fasiten vises klokka 15:00.                                                                                                                                                                            |
+| `riddles`     | `src/doors/luke-08.ts` | Gåter: flere gåter med hvert sitt svar. Et riktig svar koster ingenting, mens hvert feil svar bruker ett av forsøkene i `mistakes`, som er felles for hele luken. Løst når alle gåtene er løst. Fasiten vises når forsøkene er brukt opp, og klokka 15:00. |
+| `connections` | `src/doors/luke-02.ts` | Fire grupper med fire ord. Velg fire ord og send inn. En riktig gruppe koster ingenting, og man får vite når man er ett ord unna. Etter fire feil er spillet over. Fasiten vises klokka 15:00.                                                             |
 
 Hvilke felt hver type har, står i `src/puzzles/<type>/types.ts`.
 

@@ -3,12 +3,13 @@ import type { ComponentType } from "react";
 import { Connections } from "./connections/Connections";
 import { Frames } from "./frames/Frames";
 import { Question } from "./question/Question";
+import { Riddles } from "./riddles/Riddles";
 import type { PublicPuzzle, PuzzleProps, PuzzleType } from "./types";
 
 /** En ny oppgavetype må registreres her (og i `server.ts`), ellers feiler typesjekken. */
 const components: {
   [K in PuzzleType]: ComponentType<PuzzleProps<Extract<PublicPuzzle, { type: K }>>>;
-} = { connections: Connections, frames: Frames, question: Question };
+} = { connections: Connections, frames: Frames, question: Question, riddles: Riddles };
 
 /** Viser oppgaven i en åpen luke med felles overskrift. */
 export function Puzzle({ day, storageKey, puzzle, attemptsUsed, attemptLimit }: PuzzleProps) {

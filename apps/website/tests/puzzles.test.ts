@@ -3,7 +3,15 @@ import luke02 from "../src/doors/luke-02";
 import type { ConnectionsContent } from "../src/puzzles/connections/types";
 import type { FramesContent } from "../src/puzzles/frames/types";
 import type { QuestionContent } from "../src/puzzles/question/types";
-import { checkGuess, imageKeys, toPublic, validate } from "../src/puzzles/server";
+import type { RiddlesContent } from "../src/puzzles/riddles/types";
+import {
+  attemptLimit,
+  checkGuess,
+  countsForScore,
+  imageKeys,
+  toPublic,
+  validate,
+} from "../src/puzzles/server";
 import type { PuzzleContext } from "../src/puzzles/types";
 
 const before: PuzzleContext = {
@@ -92,6 +100,111 @@ describe("spørsmål", () => {
   it("finner feil i innholdet", () => {
     expect(validate({ ...question, question: " " })).toHaveLength(1);
     expect(validate({ ...question, answer: { title: "Rudolf", accept: [""] } })).toHaveLength(1);
+  });
+});
+
+const riddles: RiddlesContent = {
+  type: "riddles",
+  title: "Stedsgåter",
+  intro: "",
+  mistakes: 4,
+  riddles: [
+    { text: "Verktøyselskap", answer: { title: "Hammerfest" } },
+    { text: "Utsultet holme", answer: { title: "Magerøy", accept: ["Magerøya"] } },
+    { text: "Hadde du vannfall i ryggen?", answer: { title: "Bardufoss" } },
+  ],
+};
+
+describe("gåter", () => {
+  it("sender gåtene, og fasiten først når den er ute", () => {
+    const hidden = toPublic(riddles, before);
+    expect(hidden.puzzle).toMatchObject({
+      riddles: ["Verktøyselskap", "Utsultet holme", "Hadde du vannfall i ryggen?"],
+      answer: null,
+    });
+    expect(JSON.stringify(hidden.puzzle)).not.toMatch(/Hammerfest|Magerøy|Bardufoss/);
+    expect(hidden.refreshAt).toEqual(before.answerAt);
+
+    const shown = toPublic(riddles, after);
+    expect(shown.puzzle).toMatchObject({ answer: ["Hammerfest", "Magerøy", "Bardufoss"] });
+    expect(JSON.stringify(shown.puzzle)).not.toContain("Magerøya");
+    expect(shown.refreshAt).toBeNull();
+  });
+
+  it("godtar en riktig gåte som delsvar, uten å vise de andre svarene", () => {
+    expect(checkGuess(riddles, { riddle: 1, guess: "magerøya" })).toEqual({
+      correct: false,
+      partial: true,
+      solved: "Magerøy",
+      answer: null,
+    });
+    expect(checkGuess(riddles, { riddle: 0, guess: "Magerøy" })).toEqual({
+      correct: false,
+      partial: false,
+      solved: null,
+      answer: null,
+    });
+  });
+
+  it("er løst når siste gåte er riktig og de andre er løst", () => {
+    expect(
+      checkGuess(riddles, { riddle: 2, guess: "bardufoss", found: ["Hammerfest", "Magerøy"] }),
+    ).toEqual({
+      correct: true,
+      partial: false,
+      solved: "Bardufoss",
+      answer: ["Hammerfest", "Magerøy", "Bardufoss"],
+    });
+  });
+
+  it("godtar ikke løste gåter som ikke stemmer, så `found` kan ikke brukes til å jukse", () => {
+    for (const found of [["Hammerfest", "Oslo"], ["Hammerfest"], "Hammerfest", null]) {
+      expect(checkGuess(riddles, { riddle: 2, guess: "Bardufoss", found })).toMatchObject({
+        correct: false,
+        partial: true,
+        answer: null,
+      });
+    }
+  });
+
+  it("gir fasiten etter siste feil, men ikke når siste forsøk er riktig", () => {
+    expect(checkGuess(riddles, { riddle: 0, guess: "Tromsø", last: true })).toMatchObject({
+      correct: false,
+      answer: ["Hammerfest", "Magerøy", "Bardufoss"],
+    });
+    expect(checkGuess(riddles, { riddle: 0, guess: "Hammerfest", last: true })).toMatchObject({
+      partial: true,
+      answer: null,
+    });
+  });
+
+  it("tåler ugyldige gåtenumre", () => {
+    for (const riddle of [undefined, 3, -1, 0.5, "0", "length"]) {
+      expect(checkGuess(riddles, { riddle, guess: "Hammerfest" })).toMatchObject({
+        correct: false,
+        partial: false,
+        solved: null,
+      });
+    }
+  });
+
+  it("har forsøk felles for hele luken, og gir ikke poeng etter at fasiten er ute", () => {
+    expect(attemptLimit(riddles)).toBe(4);
+    expect(countsForScore(riddles, before)).toBe(true);
+    expect(countsForScore(riddles, after)).toBe(false);
+    expect(imageKeys(riddles)).toEqual([]);
+  });
+
+  it("finner feil i innholdet", () => {
+    expect(validate(riddles)).toEqual([]);
+    expect(validate({ ...riddles, riddles: [] })).toHaveLength(1);
+    expect(validate({ ...riddles, riddles: [{ text: " ", answer: { title: "Oslo" } }] })).toEqual([
+      "Gåte 1 er tom",
+    ]);
+    expect(
+      validate({ ...riddles, riddles: [{ text: "By", answer: { title: "?" } }] }),
+    ).toHaveLength(1);
+    for (const mistakes of [0, 1.5, 25]) expect(validate({ ...riddles, mistakes })).toHaveLength(1);
   });
 });
 

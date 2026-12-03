@@ -5,6 +5,7 @@
 import type { ConnectionsContent, PublicConnections } from "./connections/types";
 import type { FramesContent, PublicFrames } from "./frames/types";
 import type { PublicQuestion, QuestionContent } from "./question/types";
+import type { PublicRiddles, RiddlesContent } from "./riddles/types";
 
 /** Felles for innholdet i alle oppgavetyper. */
 export interface PuzzleBase {
@@ -17,12 +18,12 @@ export interface PuzzleBase {
 }
 
 /** Innholdet i en luke, med fasit. Finnes bare på serveren. */
-export type DoorContent = ConnectionsContent | FramesContent | QuestionContent;
+export type DoorContent = ConnectionsContent | FramesContent | QuestionContent | RiddlesContent;
 
 export type PuzzleType = DoorContent["type"];
 
 /** Den delen av innholdet som kan sendes til nettleseren. */
-export type PublicPuzzle = PublicConnections | PublicFrames | PublicQuestion;
+export type PublicPuzzle = PublicConnections | PublicFrames | PublicQuestion | PublicRiddles;
 
 /** Det en oppgavetype får vite om luken når siden lages. */
 export interface PuzzleContext {

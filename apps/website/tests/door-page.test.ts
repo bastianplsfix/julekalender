@@ -6,6 +6,7 @@ import type { Props as DoorProps } from "../pages/luke/[dag].server";
 import { POST as guessHandler } from "../routes/api/luke/[dag]/gjett";
 import luke01 from "../src/doors/luke-01";
 import luke03 from "../src/doors/luke-03";
+import luke08 from "../src/doors/luke-08";
 import { at, fakeContext } from "./context";
 
 const FRAMES = luke01.answer.title;
@@ -145,6 +146,49 @@ describe("spørsmål i luke 3", () => {
   it("svarer ikke før luken åpner", async () => {
     at("2026-12-03T09:59");
     expect(((await guess("3", { guess: QUESTION })) as Response).status).toBe(404);
+  });
+});
+
+describe("gåter i luke 8", () => {
+  const answers = luke08.riddles.map((riddle) => riddle.answer.title);
+
+  it("sender gåtene uten fasit, og henter siden på nytt når fasiten kommer", async () => {
+    at("2026-12-08T10:00");
+    const result = await loadDoor("8");
+    expect(result).toMatchObject({
+      status: "open",
+      puzzle: { type: "riddles", riddles: luke08.riddles.map(({ text }) => text), answer: null },
+      attemptLimit: luke08.mistakes,
+    });
+    expect((result as DoorProps & { refreshAt: Date }).refreshAt.toISOString()).toBe(
+      "2026-12-08T14:00:00.000Z",
+    );
+    const page = JSON.stringify(result);
+    for (const answer of answers) expect(page).not.toContain(answer);
+  });
+
+  it("viser fasiten fra klokka 15:00", async () => {
+    at("2026-12-08T15:00");
+    expect(await loadDoor("8")).toMatchObject({ puzzle: { answer: answers }, refreshAt: null });
+  });
+
+  it("sjekker hver gåte, og er løst når alle er riktige", async () => {
+    at("2026-12-08T10:00");
+    for (const [riddle, answer] of answers.entries()) {
+      expect(await guess("8", { riddle, guess: answer.toUpperCase() })).toMatchObject({
+        solved: answer,
+        correct: answers.length === 1,
+      });
+    }
+    expect(
+      await guess("8", { riddle: 2, guess: answers[2], found: answers.slice(0, 2) }),
+    ).toMatchObject({ correct: true, answer: answers });
+  });
+
+  it("svarer ikke før luken åpner", async () => {
+    at("2026-12-08T09:59");
+    const result = await guess("8", { riddle: 0, guess: answers[0], last: true });
+    expect((result as Response).status).toBe(404);
   });
 });
 

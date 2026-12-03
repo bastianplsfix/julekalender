@@ -6,6 +6,7 @@ import { type Door, isAnswerRevealed } from "../calendar";
 import { connections } from "./connections/server";
 import { frames } from "./frames/server";
 import { question } from "./question/server";
+import { riddles } from "./riddles/server";
 import type { DoorContent, PublicPuzzle, PuzzleContext, PuzzleServer, PuzzleType } from "./types";
 
 /** En ny oppgavetype må registreres her (og i `client.tsx`), ellers feiler typesjekken. */
@@ -14,7 +15,7 @@ const puzzles: {
     Extract<DoorContent, { type: K }>,
     Extract<PublicPuzzle, { type: K }>
   >;
-} = { connections, frames, question };
+} = { connections, frames, question, riddles };
 
 function serverFor(content: DoorContent) {
   // Typen til `content` og oppgavetypen hører alltid sammen, men det klarer ikke
