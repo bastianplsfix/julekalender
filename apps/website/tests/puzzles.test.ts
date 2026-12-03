@@ -86,6 +86,68 @@ describe("lydgåte", () => {
   });
 });
 
+const preview: AudioContent = {
+  type: "audio",
+  title: "Hva hører du?",
+  intro: "Hvilken sang?",
+  preview: {
+    trackId: 1390562683,
+    lengths: [1, 2, 4, 7, 11, 16],
+    listen: "https://music.apple.com/no/album/engel/1390562159?i=1390562683",
+  },
+  answer: { title: "Engel", accept: ["Rammstein Engel"] },
+};
+
+describe("forhåndsvisning", () => {
+  it("sender lengdene, men aldri låta, sporet eller lenken", () => {
+    for (const context of [before, after]) {
+      const { puzzle, refreshAt } = toPublic(preview, context);
+      expect(puzzle).toMatchObject({
+        clips: [],
+        preview: {
+          href: "/api/luke/7/forhandsvisning",
+          lengths: [1, 2, 4, 7, 11, 16],
+        },
+      });
+      expect(JSON.stringify(puzzle)).not.toMatch(/Engel|1390562683|music\.apple|itunes/);
+      expect(refreshAt).toBeNull();
+    }
+  });
+
+  it("gir svaret og lenken ved riktig gjett eller siste forsøk", () => {
+    expect(checkGuess(preview, { guess: "engel" })).toEqual({
+      correct: true,
+      answer: "Engel",
+      listen: preview.preview?.listen,
+    });
+    expect(checkGuess(preview, { guess: "Du hast" })).toEqual({ correct: false, answer: null });
+    expect(checkGuess(preview, { guess: "", last: true })).toEqual({
+      correct: false,
+      answer: "Engel",
+      listen: preview.preview?.listen,
+    });
+  });
+
+  it("har ett forsøk per lengde, og ingen filer i R2", () => {
+    expect(attemptLimit(preview)).toBe(6);
+    expect(audioKeys(preview)).toEqual([]);
+  });
+
+  it("finner feil i forhåndsvisningen", () => {
+    expect(validate(preview)).toEqual([]);
+    expect(validate({ ...preview, clips: ["luke-07/1", "luke-07/2"] })).toHaveLength(1);
+    expect(validate({ ...audio, clips: undefined })).toHaveLength(1);
+    const source = preview.preview;
+    if (!source) throw new Error("mangler forhåndsvisning");
+    expect(validate({ ...preview, preview: { ...source, lengths: [1] } })).toHaveLength(1);
+    expect(validate({ ...preview, preview: { ...source, lengths: [4, 2] } })).toHaveLength(1);
+    expect(validate({ ...preview, preview: { ...source, lengths: [1, 31] } })).toHaveLength(1);
+    expect(
+      validate({ ...preview, preview: { ...source, listen: "https://example.com/engel" } }),
+    ).toHaveLength(1);
+  });
+});
+
 describe("bildegåte", () => {
   it("sender bilde-URL-er, men aldri R2-nøkler eller svaret", () => {
     for (const context of [before, after]) {

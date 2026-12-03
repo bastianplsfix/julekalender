@@ -988,6 +988,13 @@ a {
   text-align: right;
 }
 
+.clip-credit {
+  margin: 0.75rem 0 0;
+  color: var(--muted);
+  font-size: 0.9rem;
+  text-align: center;
+}
+
 .puzzle-audio .frame-missing {
   height: auto;
 }

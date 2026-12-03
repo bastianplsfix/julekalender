@@ -3,6 +3,7 @@
  * går gjennom funksjonene her og vet ikke hvilke typer som finnes.
  */
 import { type Door, isAnswerRevealed } from "../calendar";
+import { APPLE_PREVIEW } from "./audio/preview";
 import { audio } from "./audio/server";
 import { connections } from "./connections/server";
 import { frames } from "./frames/server";
@@ -66,6 +67,12 @@ export function imageKeys(content: DoorContent): string[] {
 
 export function audioKeys(content: DoorContent): string[] {
   return serverFor(content).audio?.(content) ?? [];
+}
+
+/** Forhåndsvisningen nettleseren skal spille, eller `null` når oppgaven ikke har en. */
+export async function previewUrl(content: DoorContent): Promise<string | null> {
+  const url = await serverFor(content).previewUrl?.(content);
+  return typeof url === "string" && APPLE_PREVIEW.test(url) ? url : null;
 }
 
 export function validate(content: DoorContent): string[] {

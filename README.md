@@ -20,13 +20,13 @@ Hver luke har én oppgave. Alle svar sjekkes på serveren, så fasiten ligger al
 den skal vises. Store og små bokstaver, tegnsetting, æøå og årstall spiller ingen rolle når
 svar sjekkes, og du kan legge inn flere godkjente svar i `accept`.
 
-| Type          | Eksempel               | Slik fungerer den                                                                                                                                                                                                                                          |
-| ------------- | ---------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `audio`       | (ingen ennå)           | Lydgåte: gjett sangen ut fra opptil seks lydklipp, vanligvis stadig lengre. Hvert feil svar, eller «Hopp over», låser opp neste klipp, og serveren gir ikke ut et klipp før det er låst opp. Svaret vises når spillet er over. Klippene ligger i R2.       |
-| `frames`      | `src/doors/luke-01.ts` | Bildegåte: gjett svaret ut fra opptil seks bilder. Hvert feil svar, eller «Hopp over», viser neste bilde. Svaret vises når spillet er over. Bildene ligger i R2.                                                                                           |
-| `question`    | `src/doors/luke-03.ts` | Spørsmål: skriv inn svaret, så mange forsøk du vil. Fasiten vises klokka 15:00.                                                                                                                                                                            |
-| `riddles`     | `src/doors/luke-08.ts` | Gåter: flere gåter med hvert sitt svar. Et riktig svar koster ingenting, mens hvert feil svar bruker ett av forsøkene i `mistakes`, som er felles for hele luken. Løst når alle gåtene er løst. Fasiten vises når forsøkene er brukt opp, og klokka 15:00. |
-| `connections` | `src/doors/luke-02.ts` | Fire grupper med fire ord. Velg fire ord og send inn. En riktig gruppe koster ingenting, og man får vite når man er ett ord unna. Etter fire feil er spillet over. Fasiten vises klokka 15:00.                                                             |
+| Type          | Eksempel               | Slik fungerer den                                                                                                                                                                                                                                                                           |
+| ------------- | ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `audio`       | `src/doors/luke-04.ts` | Lydgåte: gjett sangen. Hvert feil svar, eller «Hopp over», gir et lengre klipp, og svaret vises når spillet er over. Enten ligger klippene i R2 og låses opp ett og ett, eller nettleseren strømmer Apples forhåndsvisning og stopper den tidligere for hvert forsøk. Den fila lagres ikke. |
+| `frames`      | `src/doors/luke-01.ts` | Bildegåte: gjett svaret ut fra opptil seks bilder. Hvert feil svar, eller «Hopp over», viser neste bilde. Svaret vises når spillet er over. Bildene ligger i R2.                                                                                                                            |
+| `question`    | `src/doors/luke-03.ts` | Spørsmål: skriv inn svaret, så mange forsøk du vil. Fasiten vises klokka 15:00.                                                                                                                                                                                                             |
+| `riddles`     | `src/doors/luke-08.ts` | Gåter: flere gåter med hvert sitt svar. Et riktig svar koster ingenting, mens hvert feil svar bruker ett av forsøkene i `mistakes`, som er felles for hele luken. Løst når alle gåtene er løst. Fasiten vises når forsøkene er brukt opp, og klokka 15:00.                                  |
+| `connections` | `src/doors/luke-02.ts` | Fire grupper med fire ord. Velg fire ord og send inn. En riktig gruppe koster ingenting, og man får vite når man er ett ord unna. Etter fire feil er spillet over. Fasiten vises klokka 15:00.                                                                                              |
 
 Hvilke felt hver type har, står i `src/puzzles/<type>/types.ts`.
 
@@ -70,6 +70,12 @@ n=1; for s in 1 2 4 7 11 16; do
   n=$((n + 1))
 done
 ```
+
+En lydgåte kan i stedet strømme Apples 30-sekunders forhåndsvisning. Da skriver du `preview` i
+stedet for `clips`: `trackId` fra iTunes Search API, `lengths` (sekunder, kortest først, høyst 30)
+og `listen` (Apple Music-siden for det samme sporet). Nettleseren spiller forhåndsvisningen og
+stopper den etter lengden som er låst opp. Fila lagres ikke, og siden får verken spornummer,
+sangtittel eller lenke før svaret vises.
 
 Innholdet må bare importeres fra serverkode (`.server.ts` og `routes/`), ellers havner det i
 JavaScript-koden som sendes til nettleseren.

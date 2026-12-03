@@ -7,6 +7,7 @@ import type { DoorContent } from "../puzzles/types";
 import luke01 from "./luke-01";
 import luke02 from "./luke-02";
 import luke03 from "./luke-03";
+import luke04 from "./luke-04";
 import luke08 from "./luke-08";
 import luke16 from "./luke-16";
 import luke23 from "./luke-23";
@@ -15,6 +16,7 @@ const content: Partial<Record<number, DoorContent>> = {
   1: luke01,
   2: luke02,
   3: luke03,
+  4: luke04,
   8: luke08,
   16: luke16,
   23: luke23,

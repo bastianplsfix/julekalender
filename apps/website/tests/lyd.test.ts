@@ -51,7 +51,7 @@ async function clip(nr: string, dag = "9") {
 }
 
 beforeEach(() => {
-  for (const key of content.clips) state.bucket.set(key, new TextEncoder().encode(key));
+  for (const key of content.clips ?? []) state.bucket.set(key, new TextEncoder().encode(key));
   state.user = { id: "bruker" };
 });
 

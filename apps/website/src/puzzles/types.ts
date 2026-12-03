@@ -71,6 +71,11 @@ export interface PuzzleServer<C extends DoorContent, P extends PublicPuzzle> {
    * Klipp nummer `nr` gis bare når man har brukt `nr - 1` forsøk, eller har løst oppgaven.
    */
   audio?(content: C): string[];
+  /**
+   * Adressen til en forhåndsvisning nettleseren spiller selv. `null` når oppgaven
+   * ikke har en. Filen lagres ikke hos oss, og adressen gis bare ut etter at luken har åpnet.
+   */
+  previewUrl?(content: C): Promise<string | null>;
   /** Feil i innholdet, som en liste med meldinger. Testene kjører den på alle lukene. */
   validate(content: C): string[];
 }
@@ -99,4 +104,6 @@ export interface CheckResult {
 export interface GuessResult extends CheckResult {
   /** Svaret, når det er gjettet riktig eller spillet er over. Ellers `null`. */
   answer: string | null;
+  /** Lenke til sangen, når svaret vises og oppgaven har en. */
+  listen?: string;
 }

@@ -6,6 +6,7 @@ import type { Props as DoorProps } from "../pages/luke/[dag].server";
 import { POST as guessHandler } from "../routes/api/luke/[dag]/gjett";
 import luke01 from "../src/doors/luke-01";
 import luke03 from "../src/doors/luke-03";
+import luke04 from "../src/doors/luke-04";
 import luke08 from "../src/doors/luke-08";
 import { at, fakeContext } from "./context";
 
@@ -106,9 +107,43 @@ describe("gjett-API-et", () => {
   });
 
   it("gir 404 for luker uten oppgave", async () => {
-    at("2026-12-04T10:00");
-    const result = await guess("4", { guess: "noe", last: true });
+    at("2026-12-07T10:00");
+    const result = await guess("7", { guess: "noe", last: true });
     expect((result as Response).status).toBe(404);
+  });
+});
+
+describe("lydgåte i luke 4", () => {
+  const song = luke04.answer.title;
+
+  it("sender lengdene, men aldri sangen, sporet eller lenken", async () => {
+    at("2026-12-04T09:59");
+    expect(await loadDoor("4")).toMatchObject({ day: 4, status: "locked" });
+
+    at("2026-12-04T10:00");
+    const result = await loadDoor("4");
+    expect(result).toMatchObject({
+      status: "open",
+      refreshAt: null,
+      puzzle: {
+        type: "audio",
+        clips: [],
+        preview: { href: "/api/luke/4/forhandsvisning", lengths: [1, 2, 4, 7, 11, 16] },
+      },
+    });
+    expect(JSON.stringify(result)).not.toMatch(
+      new RegExp(`${song}|1390562683|music\\.apple|itunes`),
+    );
+  });
+
+  it("gir sangen og lenken bare når svaret vises", async () => {
+    at("2026-12-04T10:00");
+    expect(await guess("4", { guess: "Du hast" })).toEqual({ correct: false, answer: null });
+    expect(await guess("4", { guess: song })).toEqual({
+      correct: true,
+      answer: song,
+      listen: luke04.preview?.listen,
+    });
   });
 });
 
