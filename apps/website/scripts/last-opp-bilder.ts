@@ -6,7 +6,7 @@
  *
  * Bildene ligger i bilder/<mappe>/<navn>.<jpg|png|webp|avif|gif|svg>, og
  * bilder/luke-01/1.jpg blir R2-nøkkelen luke-01/1. Et bilde med samme nøkkel
- * blir erstattet.
+ * blir erstattet. Lydklipp (mp3, m4a, ogg og wav) lastes opp på samme måte.
  *
  * ADMIN_TOKEN leses fra miljøet, eller fra .env når den ikke er satt der.
  * Mot produksjon må den være lik secret-en satt med `vpx void secret put ADMIN_TOKEN`.
@@ -15,7 +15,7 @@ import { existsSync } from "node:fs";
 import { readdir, readFile, stat } from "node:fs/promises";
 import { join, parse } from "node:path";
 import { parseArgs } from "node:util";
-import { IMAGE_KEY, IMAGE_TYPES, MAX_IMAGE_BYTES } from "../src/images.ts";
+import { IMAGE_KEY, MAX_IMAGE_BYTES, UPLOAD_TYPES } from "../src/images.ts";
 
 const { values, positionals } = parseArgs({
   allowPositionals: true,
@@ -58,7 +58,7 @@ async function findImages(dir: string) {
     if (!folder.isDirectory()) continue;
     for (const file of await readdir(join(dir, folder.name), { withFileTypes: true })) {
       const { name, ext } = parse(file.name);
-      const type = IMAGE_TYPES[ext.slice(1).toLowerCase()];
+      const type = UPLOAD_TYPES[ext.slice(1).toLowerCase()];
       if (!file.isFile() || !type) continue;
 
       const path = join(dir, folder.name, file.name);

@@ -2,6 +2,7 @@
  * Felles typer for oppgavene i lukene. Hver oppgavetype har en egen mappe her med
  * `types.ts`, `server.ts` og en komponent. Se README for hvordan du lager en ny type.
  */
+import type { AudioContent, PublicAudio } from "./audio/types";
 import type { ConnectionsContent, PublicConnections } from "./connections/types";
 import type { FramesContent, PublicFrames } from "./frames/types";
 import type { PublicQuestion, QuestionContent } from "./question/types";
@@ -18,12 +19,22 @@ export interface PuzzleBase {
 }
 
 /** Innholdet i en luke, med fasit. Finnes bare på serveren. */
-export type DoorContent = ConnectionsContent | FramesContent | QuestionContent | RiddlesContent;
+export type DoorContent =
+  | AudioContent
+  | ConnectionsContent
+  | FramesContent
+  | QuestionContent
+  | RiddlesContent;
 
 export type PuzzleType = DoorContent["type"];
 
 /** Den delen av innholdet som kan sendes til nettleseren. */
-export type PublicPuzzle = PublicConnections | PublicFrames | PublicQuestion | PublicRiddles;
+export type PublicPuzzle =
+  | PublicAudio
+  | PublicConnections
+  | PublicFrames
+  | PublicQuestion
+  | PublicRiddles;
 
 /** Det en oppgavetype får vite om luken når siden lages. */
 export interface PuzzleContext {
@@ -55,6 +66,11 @@ export interface PuzzleServer<C extends DoorContent, P extends PublicPuzzle> {
   counts?(content: C, context: PuzzleContext): boolean;
   /** R2-nøklene til bildene, i rekkefølgen de hentes fra `/api/luke/[dag]/bilder/[nr]`. */
   images?(content: C): string[];
+  /**
+   * R2-nøklene til lydklippene, i rekkefølgen de hentes fra `/api/luke/[dag]/lyd/[nr]`.
+   * Klipp nummer `nr` gis bare når man har brukt `nr - 1` forsøk, eller har løst oppgaven.
+   */
+  audio?(content: C): string[];
   /** Feil i innholdet, som en liste med meldinger. Testene kjører den på alle lukene. */
   validate(content: C): string[];
 }

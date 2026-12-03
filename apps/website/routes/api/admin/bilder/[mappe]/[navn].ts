@@ -1,9 +1,9 @@
 import { defineHandler } from "void";
 import { storage } from "void/storage";
 import { isAdmin } from "../../../../../src/adminAuth";
-import { IMAGE_CONTENT_TYPES, IMAGE_KEY, MAX_IMAGE_BYTES } from "../../../../../src/images";
+import { IMAGE_KEY, MAX_IMAGE_BYTES, UPLOAD_CONTENT_TYPES } from "../../../../../src/images";
 
-/** Laster opp ett bilde til R2. Brukes av scripts/last-opp-bilder.ts. */
+/** Laster opp ett bilde eller lydklipp til R2. Brukes av scripts/last-opp-bilder.ts. */
 export const PUT = defineHandler(async (c) => {
   if (!isAdmin(c.req.header("authorization"))) {
     return c.json({ error: "Ugyldig eller manglende ADMIN_TOKEN" }, 401);
@@ -15,8 +15,11 @@ export const PUT = defineHandler(async (c) => {
   }
 
   const contentType = c.req.header("content-type")?.split(";")[0]?.trim().toLowerCase() ?? "";
-  if (!IMAGE_CONTENT_TYPES.has(contentType)) {
-    return c.json({ error: `Ikke et bilde: ${contentType || "mangler content-type"}` }, 415);
+  if (!UPLOAD_CONTENT_TYPES.has(contentType)) {
+    return c.json(
+      { error: `Ikke et bilde eller lydklipp: ${contentType || "mangler content-type"}` },
+      415,
+    );
   }
 
   if (Number(c.req.header("content-length") ?? 0) > MAX_IMAGE_BYTES) {

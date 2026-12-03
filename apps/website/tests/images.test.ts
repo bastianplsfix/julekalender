@@ -86,6 +86,15 @@ describe("opplasting", () => {
     expect(bucket.get("luke-01/1")).toEqual({ data: PNG, contentType: "image/png" });
   });
 
+  it("tar også imot lydklipp til lydgåter", async () => {
+    const MP3 = new Uint8Array([0x49, 0x44, 0x33, 4, 0, 0]);
+    expect(await upload("luke-09", "1", { type: "audio/mpeg", body: MP3 })).toEqual({
+      key: "luke-09/1",
+      size: MP3.byteLength,
+    });
+    expect(bucket.get("luke-09/1")).toEqual({ data: MP3, contentType: "audio/mpeg" });
+  });
+
   it("krever riktig ADMIN_TOKEN", async () => {
     expect(((await upload("luke-01", "1", { token: "feil" })) as Response).status).toBe(401);
     expect(bucket.size).toBe(0);

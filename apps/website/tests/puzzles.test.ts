@@ -1,11 +1,13 @@
 import { describe, expect, it } from "vite-plus/test";
 import luke02 from "../src/doors/luke-02";
+import type { AudioContent } from "../src/puzzles/audio/types";
 import type { ConnectionsContent } from "../src/puzzles/connections/types";
 import type { FramesContent } from "../src/puzzles/frames/types";
 import type { QuestionContent } from "../src/puzzles/question/types";
 import type { RiddlesContent } from "../src/puzzles/riddles/types";
 import {
   attemptLimit,
+  audioKeys,
   checkGuess,
   countsForScore,
   imageKeys,
@@ -36,6 +38,53 @@ const question: QuestionContent = {
   question: "Hva heter nissens rein med rød nese?",
   answer: { title: "Rudolf", accept: ["Rudolph"] },
 };
+
+const audio: AudioContent = {
+  type: "audio",
+  title: "Julesangen",
+  intro: "Hvilken sang?",
+  clips: ["luke-07/1", "luke-07/2", "luke-07/3"],
+  answer: { title: "Last Christmas" },
+};
+
+describe("lydgåte", () => {
+  it("sender klipp-URL-er, men aldri R2-nøkler eller svaret", () => {
+    for (const context of [before, after]) {
+      const { puzzle, refreshAt } = toPublic(audio, context);
+      expect(puzzle).toMatchObject({
+        clips: ["/api/luke/7/lyd/1", "/api/luke/7/lyd/2", "/api/luke/7/lyd/3"],
+      });
+      expect(JSON.stringify(puzzle)).not.toMatch(/Last Christmas|luke-07/);
+      expect(refreshAt).toBeNull();
+    }
+  });
+
+  it("gir svaret ved riktig gjett eller siste forsøk", () => {
+    expect(checkGuess(audio, { guess: "last christmas" })).toEqual({
+      correct: true,
+      answer: "Last Christmas",
+    });
+    expect(checkGuess(audio, { guess: "Jingle Bells" })).toEqual({ correct: false, answer: null });
+    expect(checkGuess(audio, { guess: "", last: true })).toEqual({
+      correct: false,
+      answer: "Last Christmas",
+    });
+  });
+
+  it("har ett forsøk per klipp, og klippene som lyd, ikke som bilder", () => {
+    expect(attemptLimit(audio)).toBe(3);
+    expect(audioKeys(audio)).toEqual(audio.clips);
+    expect(imageKeys(audio)).toEqual([]);
+    expect(audioKeys(frames)).toEqual([]);
+  });
+
+  it("finner feil i innholdet", () => {
+    expect(validate(audio)).toEqual([]);
+    expect(validate({ ...audio, clips: ["luke-07/1"] })).toHaveLength(1);
+    expect(validate({ ...audio, clips: ["luke-07/1", "luke-07/1"] })).toHaveLength(1);
+    expect(validate({ ...audio, clips: ["luke-07/1", "Luke 7/2.mp3"] })).toHaveLength(1);
+  });
+});
 
 describe("bildegåte", () => {
   it("sender bilde-URL-er, men aldri R2-nøkler eller svaret", () => {

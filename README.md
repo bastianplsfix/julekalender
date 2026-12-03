@@ -22,6 +22,7 @@ svar sjekkes, og du kan legge inn flere godkjente svar i `accept`.
 
 | Type          | Eksempel               | Slik fungerer den                                                                                                                                                                                                                                          |
 | ------------- | ---------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `audio`       | (ingen ennå)           | Lydgåte: gjett sangen ut fra opptil seks lydklipp, vanligvis stadig lengre. Hvert feil svar, eller «Hopp over», låser opp neste klipp, og serveren gir ikke ut et klipp før det er låst opp. Svaret vises når spillet er over. Klippene ligger i R2.       |
 | `frames`      | `src/doors/luke-01.ts` | Bildegåte: gjett svaret ut fra opptil seks bilder. Hvert feil svar, eller «Hopp over», viser neste bilde. Svaret vises når spillet er over. Bildene ligger i R2.                                                                                           |
 | `question`    | `src/doors/luke-03.ts` | Spørsmål: skriv inn svaret, så mange forsøk du vil. Fasiten vises klokka 15:00.                                                                                                                                                                            |
 | `riddles`     | `src/doors/luke-08.ts` | Gåter: flere gåter med hvert sitt svar. Et riktig svar koster ingenting, mens hvert feil svar bruker ett av forsøkene i `mistakes`, som er felles for hele luken. Løst når alle gåtene er løst. Fasiten vises når forsøkene er brukt opp, og klokka 15:00. |
@@ -51,6 +52,25 @@ ADMIN_TOKEN=<produksjonsnøkkelen> vpx scripts/last-opp-bilder.ts \
 Et bilde med samme nøkkel blir erstattet. `bilder/` ligger ikke i Git, så filmbilder og
 spoilere ikke havner i repoet. Ta vare på bildene et annet sted.
 
+### Lydklipp til en lydgåte
+
+Lydklipp lastes opp på samme måte som bildene, med det samme skriptet: legg dem i
+`bilder/<mappe>/`, for eksempel `bilder/luke-09/1.mp3` til `6.mp3` (mp3, m4a, ogg eller wav,
+maks 10 MB), og skriv nøklene (`luke-09/1` …) i `clips` i innholdsfilen.
+
+Hvert klipp er en egen fil, så nettleseren aldri får mer av sangen enn det som er låst opp.
+Klippene starter vanligvis på samme sted i sangen og blir lengre: 1, 2, 4, 7, 11 og 16
+sekunder. Med [ffmpeg](https://ffmpeg.org) (`brew install ffmpeg`) lager du alle seks fra én
+fil, her fra 0:45 i sangen:
+
+```bash
+mkdir -p bilder/luke-09
+n=1; for s in 1 2 4 7 11 16; do
+  ffmpeg -loglevel error -ss 45 -t $s -i sang.mp3 -ac 1 -b:a 128k "bilder/luke-09/$n.mp3"
+  n=$((n + 1))
+done
+```
+
 Innholdet må bare importeres fra serverkode (`.server.ts` og `routes/`), ellers havner det i
 JavaScript-koden som sendes til nettleseren.
 
@@ -66,6 +86,8 @@ En oppgavetype er en mappe i `apps/website/src/puzzles/<type>/` med tre filer:
   - `check` (valgfri) sjekker svar sendt til `POST /api/luke/[dag]/gjett`. Et svar med
     `partial: true` er et riktig delsvar og bruker ikke et forsøk.
   - `images` (valgfri) gir R2-nøklene som `/api/luke/[dag]/bilder/[nr]` viser.
+  - `audio` (valgfri) gir R2-nøklene til lydklippene som `/api/luke/[dag]/lyd/[nr]` spiller,
+    ett nytt klipp per forsøk.
 - `<Type>.tsx`: komponenten som viser oppgaven. Den får `PuzzleProps` med `day`,
   `storageKey` og `puzzle`. Hjelpere for svar og lagring ligger i `src/puzzles/browser.ts`.
 

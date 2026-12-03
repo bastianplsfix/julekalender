@@ -9,7 +9,18 @@ export const IMAGE_TYPES: Partial<Record<string, string>> = {
   webp: "image/webp",
 };
 
-export const IMAGE_CONTENT_TYPES = new Set(Object.values(IMAGE_TYPES));
+/** Lydklipp til lydgåter lastes opp på samme måte som bildene. */
+export const AUDIO_TYPES: Partial<Record<string, string>> = {
+  m4a: "audio/mp4",
+  mp3: "audio/mpeg",
+  ogg: "audio/ogg",
+  wav: "audio/wav",
+};
+
+/** Alt som kan lastes opp til R2: bilder og lydklipp. */
+export const UPLOAD_TYPES: Partial<Record<string, string>> = { ...IMAGE_TYPES, ...AUDIO_TYPES };
+
+export const UPLOAD_CONTENT_TYPES = new Set(Object.values(UPLOAD_TYPES));
 
 /**
  * R2-nøkkelen til et bilde: «mappe/navn» uten filendelse, for eksempel «luke-01/1».

@@ -3,6 +3,7 @@
  * går gjennom funksjonene her og vet ikke hvilke typer som finnes.
  */
 import { type Door, isAnswerRevealed } from "../calendar";
+import { audio } from "./audio/server";
 import { connections } from "./connections/server";
 import { frames } from "./frames/server";
 import { question } from "./question/server";
@@ -15,7 +16,7 @@ const puzzles: {
     Extract<DoorContent, { type: K }>,
     Extract<PublicPuzzle, { type: K }>
   >;
-} = { connections, frames, question, riddles };
+} = { audio, connections, frames, question, riddles };
 
 function serverFor(content: DoorContent) {
   // Typen til `content` og oppgavetypen hører alltid sammen, men det klarer ikke
@@ -61,6 +62,10 @@ export function countsForScore(content: DoorContent, context: PuzzleContext): bo
 
 export function imageKeys(content: DoorContent): string[] {
   return serverFor(content).images?.(content) ?? [];
+}
+
+export function audioKeys(content: DoorContent): string[] {
+  return serverFor(content).audio?.(content) ?? [];
 }
 
 export function validate(content: DoorContent): string[] {
