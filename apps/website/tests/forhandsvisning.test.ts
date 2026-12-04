@@ -6,7 +6,7 @@ import { at, fakeContext } from "./context";
 const PREVIEW =
   "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/ab/cd/ef/preview.m4a";
 
-const fetchMock = vi.fn(async (_url: string) =>
+const fetchMock = vi.fn(async (_url: string, _init?: RequestInit) =>
   Response.json({ results: [{ previewUrl: PREVIEW }] }),
 );
 
@@ -26,6 +26,7 @@ beforeEach(() => {
 afterEach(() => {
   vi.unstubAllGlobals();
   vi.useRealTimers();
+  vi.restoreAllMocks();
 });
 
 describe("forhåndsvisningen", () => {
@@ -52,6 +53,38 @@ describe("forhåndsvisningen", () => {
     fetchMock.mockImplementation(async () =>
       Response.json({ results: [{ previewUrl: "https://example.com/x.m4a" }] }),
     );
+    expect((await preview()).status).toBe(404);
+  });
+
+  it("sender User-Agent og prøver igjen når Apple avviser oppslaget", async () => {
+    at("2026-12-04T10:00");
+    vi.spyOn(console, "warn").mockImplementation(() => {});
+    fetchMock
+      .mockImplementationOnce(async () => new Response("Forbidden", { status: 403 }))
+      .mockImplementationOnce(async () => Response.json({ resultCount: 0, results: [] }));
+
+    const response = await preview();
+    expect(response.status).toBe(200);
+    expect(await response.json()).toEqual({ url: PREVIEW });
+    expect(fetchMock).toHaveBeenCalledTimes(3);
+    const init = fetchMock.mock.calls[0]?.[1] as RequestInit | undefined;
+    expect(new Headers(init?.headers).get("user-agent")).toBeTruthy();
+    expect(console.warn).toHaveBeenCalledTimes(2);
+  });
+
+  it("gir opp etter tre forsøk, og bruker da en eldre adresse fra cachen", async () => {
+    vi.spyOn(console, "warn").mockImplementation(() => {});
+    at("2026-12-04T10:00");
+    expect((await preview()).status).toBe(200);
+
+    fetchMock.mockImplementation(async () => new Response("Too Many", { status: 429 }));
+    at("2026-12-04T12:00");
+    const response = await preview();
+    expect(response.status).toBe(200);
+    expect(await response.json()).toEqual({ url: PREVIEW });
+    expect(fetchMock).toHaveBeenCalledTimes(4);
+
+    clearPreviewCache();
     expect((await preview()).status).toBe(404);
   });
 });

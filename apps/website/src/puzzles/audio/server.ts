@@ -16,27 +16,71 @@ export function clearPreviewCache(): void {
   cache.clear();
 }
 
-/** Apples forhåndsvisning for sporet, eller `null` når den ikke kan hentes. */
+/** Pausene før hvert nytt forsøk mot Apple. Ett forsøk pluss ett per pause. */
+const RETRY_DELAYS_MS = [250, 750];
+
+/**
+ * Apples forhåndsvisning for sporet, eller `null` når den ikke kan hentes. Feiler
+ * oppslaget, prøves det på nytt, og til slutt brukes en eldre adresse fra cachen.
+ */
 async function applePreview(trackId: number): Promise<string | null> {
   const hit = cache.get(trackId);
   if (hit && Date.now() - hit.at < HOUR) return hit.url;
 
+  for (let attempt = 0; ; attempt++) {
+    const result = await lookupPreview(trackId);
+    if (result.url !== null) {
+      cache.set(trackId, { url: result.url, at: Date.now() });
+      return result.url;
+    }
+    const delay = RETRY_DELAYS_MS[attempt];
+    const last = !result.retry || delay === undefined;
+    console.warn(
+      `iTunes-oppslag for spor ${trackId} feilet (forsøk ${attempt + 1}): ${result.reason}` +
+        (last ? (hit ? ", bruker eldre adresse fra cachen" : ", gir opp") : ""),
+    );
+    if (last) return hit?.url ?? null;
+    await new Promise((resolve) => setTimeout(resolve, delay));
+  }
+}
+
+type Lookup = { url: string } | { url: null; reason: string; retry: boolean };
+
+async function lookupPreview(trackId: number): Promise<Lookup> {
   let response: Response;
   try {
-    response = await fetch(`https://itunes.apple.com/lookup?id=${trackId}&country=no`);
-  } catch {
-    return null;
+    response = await fetch(`https://itunes.apple.com/lookup?id=${trackId}&country=no`, {
+      // Workers sender ingen User-Agent selv, og Apple avviser oftere anonyme kall.
+      headers: { "user-agent": "julekalender/1.0", accept: "application/json" },
+    });
+  } catch (error) {
+    return { url: null, reason: `nettverksfeil: ${String(error)}`, retry: true };
   }
-  if (!response.ok) return null;
-  const body = (await response.json().catch(() => null)) as {
-    results?: { previewUrl?: unknown }[];
-  } | null;
+  const text = await response.text().catch(() => "");
+  if (!response.ok) {
+    return {
+      url: null,
+      reason: `status ${response.status}: ${text.slice(0, 200)}`,
+      retry: response.status === 403 || response.status === 429 || response.status >= 500,
+    };
+  }
+  let body: { results?: { previewUrl?: unknown }[] } | null;
+  try {
+    body = JSON.parse(text) as typeof body;
+  } catch {
+    return { url: null, reason: `ugyldig JSON: ${text.slice(0, 200)}`, retry: true };
+  }
   const url = body?.results
     ?.map((item) => item.previewUrl)
     .find((value): value is string => typeof value === "string" && APPLE_PREVIEW.test(value));
-  if (!url) return null;
-  cache.set(trackId, { url, at: Date.now() });
-  return url;
+  if (url) return { url };
+  // Et tomt svar kan være Apple som struper, så det er verdt ett forsøk til.
+  const empty = !body?.results?.length;
+  return {
+    url: null,
+    reason: empty ? "ingen treff" : "ingen gyldig previewUrl i svaret",
+    retry: empty,
+  };
 }
 
 export const audio: PuzzleServer<AudioContent, PublicAudio> = {
