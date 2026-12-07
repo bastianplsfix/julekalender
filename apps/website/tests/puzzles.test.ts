@@ -143,6 +143,9 @@ describe("forhåndsvisning", () => {
     expect(validate({ ...preview, preview: { ...source, lengths: [4, 2] } })).toHaveLength(1);
     expect(validate({ ...preview, preview: { ...source, lengths: [1, 31] } })).toHaveLength(1);
     expect(
+      validate({ ...preview, preview: { ...source, start: 10, lengths: [1, 21] } }),
+    ).toHaveLength(1);
+    expect(
       validate({ ...preview, preview: { ...source, listen: "https://example.com/engel" } }),
     ).toHaveLength(1);
   });

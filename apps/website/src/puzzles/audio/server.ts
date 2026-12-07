@@ -94,6 +94,7 @@ export const audio: PuzzleServer<AudioContent, PublicAudio> = {
           preview: {
             href: routeUrl("/api/luke/[dag]/forhandsvisning", { params: { dag: day } }),
             lengths: preview.lengths,
+            start: preview.start ?? 0,
           },
         },
         // Svaret, spornummeret og Apple Music-lenken kommer først når spillet er over.
@@ -163,8 +164,12 @@ function validateClips(clips: string[]): string[] {
 function validatePreview(preview: AudioPreview): string[] {
   const errors: string[] = [];
   const { lengths, trackId, listen } = preview;
+  const start = preview.start ?? 0;
   if (!Number.isSafeInteger(trackId) || trackId <= 0) {
     errors.push("Sporet må være et iTunes-nummer");
+  }
+  if (!Number.isFinite(start) || start < 0) {
+    errors.push("Klippene kan ikke starte før forhåndsvisningen");
   }
   if (lengths.length < 2 || lengths.length > 6) {
     errors.push(`Lydgåten har ${lengths.length} klipp, men skal ha mellom to og seks`);
@@ -179,6 +184,10 @@ function validatePreview(preview: AudioPreview): string[] {
         errors.push("Klippene må bli lengre for hvert forsøk");
         break;
       }
+    }
+    const longest = lengths[lengths.length - 1];
+    if (longest !== undefined && start + longest > 30) {
+      errors.push("Klippene går forbi forhåndsvisningen på 30 sekunder");
     }
   }
   if (!APPLE_LISTEN.test(listen) || !listen.includes(`i=${trackId}`)) {

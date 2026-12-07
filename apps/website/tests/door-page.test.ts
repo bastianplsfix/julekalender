@@ -9,6 +9,7 @@ import luke03 from "../src/doors/luke-03";
 import luke07 from "../src/doors/luke-07";
 import luke04 from "../src/doors/luke-04";
 import luke08 from "../src/doors/luke-08";
+import luke21 from "../src/doors/luke-21";
 import { at, fakeContext } from "./context";
 
 const FRAMES = luke01.answer.title;
@@ -213,46 +214,70 @@ describe("spørsmål i luke 3", () => {
   });
 });
 
-describe("gåter i luke 8", () => {
-  const answers = luke08.riddles.map((riddle) => riddle.answer.title);
+describe("lydgåte i luke 8", () => {
+  const song = luke08.answer.title;
 
-  it("sender gåtene uten fasit, og henter siden på nytt når fasiten kommer", async () => {
+  it("sender lengdene, men aldri sangen, sporet eller lenken", async () => {
+    at("2026-12-08T09:59");
+    expect(await loadDoor("8")).toMatchObject({ day: 8, status: "locked" });
+
     at("2026-12-08T10:00");
     const result = await loadDoor("8");
     expect(result).toMatchObject({
       status: "open",
-      puzzle: { type: "riddles", riddles: luke08.riddles.map(({ text }) => text), answer: null },
-      attemptLimit: luke08.mistakes,
+      refreshAt: null,
+      puzzle: {
+        type: "audio",
+        clips: [],
+        preview: { href: "/api/luke/8/forhandsvisning", lengths: [1, 2, 4, 7, 11, 16], start: 0 },
+      },
     });
-    expect((result as DoorProps & { refreshAt: Date }).refreshAt.toISOString()).toBe(
-      "2026-12-08T14:00:00.000Z",
+    expect(JSON.stringify(result)).not.toMatch(
+      new RegExp(`${song}|1876279184|music\\.apple|itunes`, "i"),
     );
-    const page = JSON.stringify(result);
-    for (const answer of answers) expect(page).not.toContain(answer);
   });
 
-  it("viser fasiten fra klokka 15:00", async () => {
-    at("2026-12-08T15:00");
-    expect(await loadDoor("8")).toMatchObject({ puzzle: { answer: answers }, refreshAt: null });
-  });
-
-  it("sjekker hver gåte, og er løst når alle er riktige", async () => {
+  it("gir sangen og lenken bare når svaret vises", async () => {
     at("2026-12-08T10:00");
-    for (const [riddle, answer] of answers.entries()) {
-      expect(await guess("8", { riddle, guess: answer.toUpperCase() })).toMatchObject({
-        solved: answer,
-        correct: answers.length === 1,
-      });
-    }
-    expect(
-      await guess("8", { riddle: 2, guess: answers[2], found: answers.slice(0, 2) }),
-    ).toMatchObject({ correct: true, answer: answers });
+    expect(await guess("8", { guess: "Engel" })).toEqual({ correct: false, answer: null });
+    expect(await guess("8", { guess: song })).toEqual({
+      correct: true,
+      answer: song,
+      listen: luke08.preview?.listen,
+    });
+  });
+});
+
+describe("lydgåte i luke 21", () => {
+  const song = luke21.answer.title;
+
+  it("starter ti sekunder inn, uten å røpe sangen", async () => {
+    at("2026-12-21T09:59");
+    expect(await loadDoor("21")).toMatchObject({ day: 21, status: "locked" });
+
+    at("2026-12-21T10:00");
+    const result = await loadDoor("21");
+    expect(result).toMatchObject({
+      status: "open",
+      puzzle: {
+        type: "audio",
+        clips: [],
+        preview: { href: "/api/luke/21/forhandsvisning", lengths: [1, 2, 4, 7, 11, 20], start: 10 },
+      },
+    });
+    expect(JSON.stringify(result)).not.toMatch(
+      new RegExp(`${song}|1669409103|music\\.apple|itunes`, "i"),
+    );
   });
 
-  it("svarer ikke før luken åpner", async () => {
-    at("2026-12-08T09:59");
-    const result = await guess("8", { riddle: 0, guess: answers[0], last: true });
-    expect((result as Response).status).toBe(404);
+  it("gir sangen og lenken bare når svaret vises", async () => {
+    at("2026-12-21T10:00");
+    expect(await guess("21", { guess: "Engel" })).toEqual({ correct: false, answer: null });
+    expect(await guess("21", { guess: song })).toEqual({
+      correct: true,
+      answer: song,
+      listen: luke21.preview?.listen,
+    });
   });
 });
 

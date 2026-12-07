@@ -27,8 +27,13 @@ export interface AudioContent extends PuzzleBase {
 export interface AudioPreview {
   /** iTunes-spornummeret. Brukes til å slå opp forhåndsvisningen når noen skal høre den. */
   trackId: number;
-  /** Sekunder for hvert forsøk, kortest først. Hvert klipp er lengre enn det forrige, høyst 30. */
+  /** Sekunder for hvert forsøk, kortest først. Hvert klipp er lengre enn det forrige. */
   lengths: number[];
+  /**
+   * Hvor i forhåndsvisningen klippene starter, i sekunder. Standard er 0.
+   * Starten pluss det lengste klippet kan ikke gå forbi 30 sekunder.
+   */
+  start?: number;
   /** Apple Music-siden for sporet. Sendes bare sammen med svaret. */
   listen: string;
 }
@@ -40,5 +45,5 @@ export interface PublicAudio extends Omit<AudioContent, "answer" | "clips" | "pr
    * Forhåndsvisningen, når oppgaven strømmer den. `href` peker på vår rute, som svarer
    * med Apples adresse. Spornummer, tittel og Apple Music-lenke er ikke med.
    */
-  preview: { href: string; lengths: number[] } | null;
+  preview: { href: string; lengths: number[]; start: number } | null;
 }

@@ -69,9 +69,10 @@ export function AudioClips({ day, storageKey, puzzle }: PuzzleProps<PublicAudio>
   const unlocked = finished ? total : Math.min(guesses.length + 1, total);
   const shown = selected !== null && selected < unlocked ? selected : unlocked - 1;
   const seconds = preview?.lengths[shown];
+  const start = preview?.start ?? 0;
   const current = preview
     ? stream && seconds
-      ? `${stream}#${seconds}`
+      ? `${stream}#${start}+${seconds}`
       : null
     : (puzzle.clips[shown] ?? null);
 
@@ -87,7 +88,7 @@ export function AudioClips({ day, storageKey, puzzle }: PuzzleProps<PublicAudio>
     setSelected(index);
     if (preview) {
       const length = preview.lengths[index];
-      if (stream && length) player.playFor(stream, length);
+      if (stream && length) player.playFor(stream, length, preview.start ?? 0);
       return;
     }
     const url = puzzle.clips[index];
@@ -275,6 +276,7 @@ function usePlayer() {
   const sources = useRef(new Map<string, Promise<string>>());
   const ready = useRef(new Map<string, string>());
   const cap = useRef<number | null>(null);
+  const from = useRef(0);
   const active = useRef<string | null>(null);
   const [url, setUrl] = useState<string | null>(null);
   const [playing, setPlaying] = useState(false);
@@ -288,9 +290,11 @@ function usePlayer() {
     const stopped = () => setPlaying(false);
     const loaded = () => {
       if (cap.current !== null) {
-        setDuration(cap.current);
+        setDuration(cap.current - from.current);
         try {
-          if (element.currentTime > cap.current) element.currentTime = 0;
+          if (element.currentTime < from.current || element.currentTime > cap.current) {
+            element.currentTime = from.current;
+          }
         } catch {
           // Metadata kom for sent. Avspillingen er allerede i gang.
         }
@@ -327,12 +331,13 @@ function usePlayer() {
       const element = audio.current;
       const time = element?.currentTime ?? 0;
       const max = cap.current;
+      const offset = from.current;
       if (element && max !== null && time >= max) {
-        setElapsed(max);
+        setElapsed(max - offset);
         element.pause();
         return;
       }
-      setElapsed(time);
+      setElapsed(max === null ? time : Math.max(0, time - offset));
       frame = requestAnimationFrame(tick);
     });
     return () => cancelAnimationFrame(frame);
@@ -373,6 +378,7 @@ function usePlayer() {
 
   function play(clip: string) {
     cap.current = null;
+    from.current = 0;
     active.current = clip;
     audio.current?.pause();
     setFailed(null);
@@ -392,11 +398,12 @@ function usePlayer() {
     );
   }
 
-  function playFor(source: string, seconds: number) {
+  function playFor(source: string, seconds: number, offset = 0) {
     const element = audio.current;
     if (!element) return;
-    const id = `${source}#${seconds}`;
-    cap.current = seconds;
+    const id = `${source}#${offset}+${seconds}`;
+    from.current = offset;
+    cap.current = offset + seconds;
     active.current = id;
     element.pause();
     setFailed(null);
@@ -409,12 +416,19 @@ function usePlayer() {
       element.setAttribute("data-src", source);
     }
     try {
-      element.currentTime = 0;
+      element.currentTime = offset;
     } catch {
-      // Metadata er ikke klar ennå. Spillingen starter fra begynnelsen likevel.
+      // Metadata er ikke klar ennå. Spillingen hoppes til starten når den er klar.
     }
     element.play().then(
       () => {
+        if (element.currentTime < from.current) {
+          try {
+            element.currentTime = from.current;
+          } catch {
+            // Hoppet tas på nytt når metadata er lastet.
+          }
+        }
         if (cap.current !== null && element.currentTime >= cap.current) {
           element.pause();
           setPlaying(false);
