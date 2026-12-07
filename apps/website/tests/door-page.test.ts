@@ -6,6 +6,7 @@ import type { Props as DoorProps } from "../pages/luke/[dag].server";
 import { POST as guessHandler } from "../routes/api/luke/[dag]/gjett";
 import luke01 from "../src/doors/luke-01";
 import luke03 from "../src/doors/luke-03";
+import luke07 from "../src/doors/luke-07";
 import luke04 from "../src/doors/luke-04";
 import luke08 from "../src/doors/luke-08";
 import { at, fakeContext } from "./context";
@@ -107,9 +108,37 @@ describe("gjett-API-et", () => {
   });
 
   it("gir 404 for luker uten oppgave", async () => {
-    at("2026-12-07T10:00");
-    const result = await guess("7", { guess: "noe", last: true });
+    at("2026-12-09T10:00");
+    const result = await guess("9", { guess: "noe", last: true });
     expect((result as Response).status).toBe(404);
+  });
+});
+
+describe("bildegåte i luke 7", () => {
+  const film = luke07.answer.title;
+
+  it("sender bilde-URL-er, men aldri nøklene eller svaret", async () => {
+    at("2026-12-07T09:59");
+    expect(await loadDoor("7")).toMatchObject({ day: 7, status: "locked" });
+
+    at("2026-12-07T10:00");
+    const result = await loadDoor("7");
+    expect(result).toMatchObject({
+      status: "open",
+      puzzle: {
+        type: "frames",
+        frames: luke07.frames.map((_key, index) => `/api/luke/7/bilder/${index + 1}`),
+      },
+    });
+    const page = JSON.stringify(result);
+    expect(page).not.toContain(film);
+    for (const key of luke07.frames) expect(page).not.toContain(key);
+  });
+
+  it("gir svaret bare når det er gjettet eller forsøkene er brukt opp", async () => {
+    at("2026-12-07T10:00");
+    expect(await guess("7", { guess: "Skyfall" })).toEqual({ correct: false, answer: null });
+    expect(await guess("7", { guess: film })).toEqual({ correct: true, answer: film });
   });
 });
 
