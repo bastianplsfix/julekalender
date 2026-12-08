@@ -183,10 +183,10 @@ export function AudioClips({ day, storageKey, puzzle }: PuzzleProps<PublicAudio>
       {preview && missing && (
         <p className="frame-missing">Fant ikke klippet. Prøv igjen om litt.</p>
       )}
-      {preview && player.failed === current && (
+      {preview && player.failed !== null && player.failed === current && (
         <p className="frame-missing">Klarte ikke å spille klippet.</p>
       )}
-      {!preview && player.failed === current && (
+      {!preview && player.failed !== null && player.failed === current && (
         <p className="frame-missing">Fant ikke klipp {shown + 1}. Er det lastet opp?</p>
       )}
 

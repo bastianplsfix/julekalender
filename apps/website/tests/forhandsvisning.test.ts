@@ -54,6 +54,27 @@ describe("forhåndsvisningen", () => {
       Response.json({ results: [{ previewUrl: "https://example.com/x.m4a" }] }),
     );
     expect((await preview()).status).toBe(404);
+    expect(fetchMock).toHaveBeenCalledOnce();
+  });
+
+  it("spør en annen butikk når Norge har sporet uten forhåndsvisning", async () => {
+    at("2026-12-08T10:00");
+    vi.spyOn(console, "warn").mockImplementation(() => {});
+    fetchMock.mockImplementation(async (url: string) => {
+      if (String(url).includes("country=no")) {
+        return Response.json({ resultCount: 1, results: [{ trackId: 1876279184 }] });
+      }
+      return Response.json({ results: [{ previewUrl: PREVIEW }] });
+    });
+
+    const response = await preview("8");
+    expect(response.status).toBe(200);
+    expect(await response.json()).toEqual({ url: PREVIEW });
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    expect(String(fetchMock.mock.calls[0]?.[0])).toContain("id=1876279184");
+    expect(String(fetchMock.mock.calls[0]?.[0])).toContain("country=no");
+    expect(String(fetchMock.mock.calls[1]?.[0])).toContain("country=us");
+    expect(console.warn).toHaveBeenCalledOnce();
   });
 
   it("sender User-Agent og prøver igjen når Apple avviser oppslaget", async () => {
