@@ -57,8 +57,11 @@ export interface PuzzleServer<C extends DoorContent, P extends PublicPuzzle> {
    * er siste forsøk, hvis gjettet bruker et. Typer uten svarsjekk lar den være.
    */
   check?(content: C, input: Record<string, unknown>): CheckResult;
-  /** Hvor mange forsøk oppgaven har. Uten grense kan man gjette til den er løst. */
-  attemptLimit?(content: C): number;
+  /**
+   * Hvor mange forsøk oppgaven har. `null` betyr ingen grense, så man kan gjette
+   * til den er løst. Uten metoden brukes høyst 24.
+   */
+  attemptLimit?(content: C): number | null;
   /**
    * Om et riktig svar skal gi poeng akkurat nå. Standard er ja. Brukes når fasiten
    * allerede vises, så det ikke gir poeng å skrive den av.

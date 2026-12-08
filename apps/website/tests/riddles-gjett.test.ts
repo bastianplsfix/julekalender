@@ -20,13 +20,19 @@ const riddles = vi.hoisted(
     }) satisfies RiddlesContent,
 );
 
-vi.mock("../src/doors", () => ({
-  doorContent: (day: number) => (day === 9 ? riddles : undefined),
-}));
-
 const state = vi.hoisted(() => ({
   user: null as { id: string } | null,
   row: null as ResultRow | null,
+  unlimited: false,
+}));
+
+vi.mock("../src/doors", () => ({
+  doorContent: (day: number) => {
+    if (day !== 9) return undefined;
+    if (!state.unlimited) return riddles;
+    const { mistakes: _mistakes, ...open } = riddles;
+    return open;
+  },
 }));
 
 vi.mock("void/auth", () => ({
@@ -53,6 +59,7 @@ async function guess(body: unknown) {
 afterEach(() => {
   state.user = null;
   state.row = null;
+  state.unlimited = false;
   vi.useRealTimers();
 });
 
@@ -103,6 +110,28 @@ describe("gåter for innloggede", () => {
 
     await guess({ riddle: 2, guess: answers[2], found: [answers[0], answers[1]] });
     expect(state.row).toEqual({ userId: "bruker", day: 9, attempts: limit, solved: false });
+  });
+
+  it("gir ett poeng når alle tre er løst, også etter mange feil", async () => {
+    at("2026-12-09T10:00");
+    state.user = { id: "bruker" };
+    state.unlimited = true;
+    state.row = { userId: "bruker", day: 9, attempts: 20, solved: false };
+
+    expect(await guess({ riddle: 0, guess: "Tromsø", last: true })).toMatchObject({
+      answer: null,
+      correct: false,
+    });
+    expect(state.row).toEqual({ userId: "bruker", day: 9, attempts: 21, solved: false });
+
+    expect(await guess({ riddle: 0, guess: answers[0] })).toMatchObject({ partial: true });
+    expect(await guess({ riddle: 1, guess: answers[1], found: [answers[0]] })).toMatchObject({
+      partial: true,
+    });
+    expect(
+      await guess({ riddle: 2, guess: answers[2], found: [answers[0], answers[1]] }),
+    ).toMatchObject({ correct: true });
+    expect(state.row).toEqual({ userId: "bruker", day: 9, attempts: 22, solved: true });
   });
 
   it("gir ikke poeng etter at fasiten er ute klokka 15:00", async () => {

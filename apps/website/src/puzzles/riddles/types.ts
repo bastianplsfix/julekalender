@@ -9,14 +9,16 @@ export interface Riddle {
 
 /**
  * Flere gåter i samme luke, hver med sitt eget svar. Et riktig svar koster ingenting,
- * mens hvert feil svar bruker ett av forsøkene, som er felles for hele luken. Luken er
- * løst når alle gåtene er løst. Fasiten vises når forsøkene er brukt opp, og klokka 15:00.
+ * mens hvert feil svar bruker ett av forsøkene i `mistakes`, som er felles for hele luken.
+ * Uten `mistakes` kan man prøve så mange ganger man vil. Luken er løst når alle gåtene
+ * er løst, og det gir ett poeng. Fasiten vises når forsøkene er brukt opp, og klokka 15:00.
+ * Uten grense vises den bare klokka 15:00.
  */
 export interface RiddlesContent extends PuzzleBase {
   type: "riddles";
   riddles: Riddle[];
-  /** Hvor mange feil svar man kan gi til sammen før spillet er over (høyst 24). */
-  mistakes: number;
+  /** Hvor mange feil svar man kan gi til sammen før spillet er over (høyst 24). Uten dette er det ingen grense. */
+  mistakes?: number;
 }
 
 export interface PublicRiddles extends Omit<RiddlesContent, "riddles"> {
