@@ -28,7 +28,7 @@ export function Riddles({
   attemptsUsed = 0,
   attemptLimit,
 }: PuzzleProps<PublicRiddles>) {
-  const limit = attemptLimit ?? puzzle.mistakes;
+  const limit = attemptLimit ?? puzzle.mistakes ?? null;
   const total = puzzle.riddles.length;
   const [progress, setProgress] = useState<Progress>(NO_PROGRESS);
   const [pending, setPending] = useState(false);
@@ -46,7 +46,7 @@ export function Riddles({
   const won = solvedCount === total;
   // Forsøk brukt på en annen enhet teller også. En løst luke har brukt ett forsøk mer enn feilene.
   const mistakes = won ? ownMistakes : Math.max(ownMistakes, attemptsUsed);
-  const lost = !won && (mistakes >= limit || progress.answer !== null);
+  const lost = limit !== null && !won && (mistakes >= limit || progress.answer !== null);
   const playing = !won && !lost && puzzle.answer === null;
   const fasit = progress.answer ?? puzzle.answer;
 
@@ -64,7 +64,7 @@ export function Riddles({
         riddle: index,
         guess,
         found: solved,
-        last: mistakes + 1 >= limit,
+        last: limit !== null && mistakes + 1 >= limit,
       });
       const hit = result.solved !== null;
       const next: Progress = {
@@ -77,7 +77,10 @@ export function Riddles({
       if (!hit && !result.answer) {
         setFeedback({
           riddle: index,
-          text: `Feil svar. Du har ${limit - mistakes - 1} forsøk igjen.`,
+          text:
+            limit === null
+              ? "Feil svar."
+              : `Feil svar. Du har ${limit - mistakes - 1} forsøk igjen.`,
         });
       }
       return true;
@@ -121,7 +124,7 @@ export function Riddles({
         ))}
       </ol>
 
-      {playing && (
+      {playing && limit !== null && (
         <p className="mistakes">
           Feil igjen:{" "}
           <span className="mistake-dots" aria-hidden="true">
@@ -142,9 +145,11 @@ export function Riddles({
           <p className="puzzle-result-title">{won ? "Riktig!" : "Ikke denne gangen"}</p>
           <p>
             {won
-              ? mistakes === 0
-                ? "Du løste alle gåtene uten en eneste feil."
-                : `Du løste alle gåtene med ${mistakes} feil.`
+              ? limit === null
+                ? "Du løste alle gåtene. Det gir ett poeng."
+                : mistakes === 0
+                  ? "Du løste alle gåtene uten en eneste feil."
+                  : `Du løste alle gåtene med ${mistakes} feil.`
               : fasit
                 ? `Du løste ${solvedCount} av ${total} før forsøkene var brukt opp.`
                 : `Du har brukt opp forsøkene. Fasiten kommer klokka ${formatTime(ANSWER_AT)}.`}
@@ -160,7 +165,9 @@ export function Riddles({
       <p className="puzzle-status" aria-live="polite">
         {message ??
           (playing
-            ? `Et riktig svar koster ingenting. Fasiten kommer klokka ${formatTime(ANSWER_AT)}.`
+            ? limit === null
+              ? `Du kan prøve så mange ganger du vil. Fasiten kommer klokka ${formatTime(ANSWER_AT)}.`
+              : `Et riktig svar koster ingenting. Fasiten kommer klokka ${formatTime(ANSWER_AT)}.`
             : "")}
       </p>
 

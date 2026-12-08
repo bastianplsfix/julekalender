@@ -47,13 +47,15 @@ export const MAX_ATTEMPTS = 24;
 
 /**
  * Maks antall forsøk. Oppgaver med svarsjekk får høyst {@link MAX_ATTEMPTS}.
- * En type kan sette en lavere grense, for eksempel antall bilder i en bildegåte.
- * Uten svarsjekk er det ingen grense.
+ * En type kan sette en lavere grense, for eksempel antall bilder i en bildegåte,
+ * eller `null` for ingen grense. Uten svarsjekk er det heller ingen grense.
  */
 export function attemptLimit(content: DoorContent): number | undefined {
   const server = serverFor(content);
   if (!server.check) return undefined;
-  return Math.min(server.attemptLimit?.(content) ?? MAX_ATTEMPTS, MAX_ATTEMPTS);
+  const limit = server.attemptLimit?.(content);
+  if (limit === null) return undefined;
+  return Math.min(limit ?? MAX_ATTEMPTS, MAX_ATTEMPTS);
 }
 
 /** Om et riktig svar gir poeng nå. */

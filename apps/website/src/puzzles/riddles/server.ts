@@ -30,7 +30,7 @@ export const riddles: PuzzleServer<RiddlesContent, PublicRiddles> = {
       content.riddles.every(
         (other, i) => i === index || isCorrectGuess(text(found[i]), other.answer),
       );
-    const over = correct || (!hit && input.last === true);
+    const over = correct || (content.mistakes !== undefined && !hit && input.last === true);
     return {
       correct,
       partial: hit && !correct,
@@ -39,7 +39,7 @@ export const riddles: PuzzleServer<RiddlesContent, PublicRiddles> = {
     };
   },
 
-  attemptLimit: (content) => content.mistakes,
+  attemptLimit: (content) => content.mistakes ?? null,
 
   counts: (_content, context) => !context.answerRevealed,
 
@@ -50,7 +50,7 @@ export const riddles: PuzzleServer<RiddlesContent, PublicRiddles> = {
       if (!text.trim()) errors.push(`Gåte ${index + 1} er tom`);
       for (const error of validateAnswer(answer)) errors.push(`Gåte ${index + 1}: ${error}`);
     });
-    if (!Number.isInteger(mistakes) || mistakes < 1 || mistakes > 24) {
+    if (mistakes !== undefined && (!Number.isInteger(mistakes) || mistakes < 1 || mistakes > 24)) {
       errors.push(`Antall feil må være et helt tall fra 1 til 24, ikke ${mistakes}`);
     }
     return errors;

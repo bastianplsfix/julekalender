@@ -60,6 +60,22 @@ describe("lukesiden", () => {
     }
   });
 
+  it("sender stedsgåtene i luke 9 uten svarene", async () => {
+    at("2026-12-09T10:00");
+    const result = await loadDoor("9");
+    expect(result).toMatchObject({
+      status: "open",
+      attemptLimit: null,
+      puzzle: {
+        type: "riddles",
+        title: "Vi skal frem til et sted",
+        riddles: ["Verktøyselskap", "Utsultet holme", "Hadde du vannfall i ryggen?"],
+        answer: null,
+      },
+    });
+    expect(JSON.stringify(result)).not.toMatch(/Hammerfest|Magerøy|Bardufoss/);
+  });
+
   it("gir 404 for dager uten luke", async () => {
     at("2026-12-24T12:00");
     for (const dag of ["5", "24", "0", "abc", "01x"]) {
@@ -109,9 +125,25 @@ describe("gjett-API-et", () => {
   });
 
   it("gir 404 for luker uten oppgave", async () => {
-    at("2026-12-09T10:00");
-    const result = await guess("9", { guess: "noe", last: true });
+    at("2026-12-10T10:00");
+    const result = await guess("10", { guess: "noe", last: true });
     expect((result as Response).status).toBe(404);
+  });
+
+  it("holder stedene hemmelig til alle tre er riktige", async () => {
+    at("2026-12-09T10:00");
+    expect(await guess("9", { riddle: 0, guess: "Tromsø", last: true })).toMatchObject({
+      correct: false,
+      solved: null,
+      answer: null,
+    });
+    expect(
+      await guess("9", { riddle: 2, guess: "Bardufoss", found: ["Hammerfest", "Magerøy"] }),
+    ).toMatchObject({
+      correct: true,
+      solved: "Bardufoss",
+      answer: ["Hammerfest", "Magerøy", "Bardufoss"],
+    });
   });
 });
 

@@ -320,6 +320,21 @@ describe("gåter", () => {
     ).toHaveLength(1);
     for (const mistakes of [0, 1.5, 25]) expect(validate({ ...riddles, mistakes })).toHaveLength(1);
   });
+
+  it("kan prøves så mange ganger man vil når grensen mangler", () => {
+    const { mistakes: _mistakes, ...open } = riddles;
+    expect(validate(open)).toEqual([]);
+    expect(attemptLimit(open)).toBeUndefined();
+    expect(checkGuess(open, { riddle: 0, guess: "Tromsø", last: true })).toEqual({
+      correct: false,
+      partial: false,
+      solved: null,
+      answer: null,
+    });
+    expect(
+      checkGuess(open, { riddle: 2, guess: "bardufoss", found: ["Hammerfest", "Magerøy"] }),
+    ).toMatchObject({ correct: true, partial: false });
+  });
 });
 
 describe("connections", () => {
