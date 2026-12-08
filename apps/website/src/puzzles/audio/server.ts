@@ -1,4 +1,5 @@
 import { routeUrl } from "void/routes";
+import { storage } from "void/storage";
 import { IMAGE_KEY } from "../../images";
 import { isCorrectGuess, validateAnswer } from "../answer";
 import type { GuessResult, PuzzleServer } from "../types";
@@ -10,6 +11,13 @@ const APPLE_LISTEN =
 
 const cache = new Map<number, { url: string; at: number }>();
 const HOUR = 60 * 60 * 1000;
+/** Hvor lenge en lagret adresse brukes uten å spørre Apple på nytt. */
+const STORED_TTL = 24 * HOUR;
+
+interface StoredPreview {
+  url: string;
+  at: number;
+}
 
 /** Tømmer oppslaget av forhåndsvisninger. Brukes av testene. */
 export function clearPreviewCache(): void {
@@ -27,20 +35,62 @@ async function applePreview(trackId: number): Promise<string | null> {
   const hit = cache.get(trackId);
   if (hit && Date.now() - hit.at < HOUR) return hit.url;
 
+  // Oslo-kanten får 403 fra iTunes. En adresse som en annen kant har lagret, brukes da.
+  const stored = await readStoredPreview(trackId);
+  if (stored && Date.now() - stored.at < STORED_TTL) {
+    cache.set(trackId, stored);
+    return stored.url;
+  }
+
   for (let attempt = 0; ; attempt++) {
     const result = await lookupPreview(trackId);
     if (result.url !== null) {
-      cache.set(trackId, { url: result.url, at: Date.now() });
+      const next = { url: result.url, at: Date.now() };
+      cache.set(trackId, next);
+      await writeStoredPreview(trackId, next);
       return result.url;
     }
     const delay = RETRY_DELAYS_MS[attempt];
     const last = !result.retry || delay === undefined;
     console.warn(
       `iTunes-oppslag for spor ${trackId} feilet (forsøk ${attempt + 1}): ${result.reason}` +
-        (last ? (hit ? ", bruker eldre adresse fra cachen" : ", gir opp") : ""),
+        (last ? (stored || hit ? ", bruker lagret adresse" : ", gir opp") : ""),
     );
-    if (last) return hit?.url ?? null;
+    if (last) {
+      if (stored) {
+        cache.set(trackId, stored);
+        return stored.url;
+      }
+      return hit?.url ?? null;
+    }
     await new Promise((resolve) => setTimeout(resolve, delay));
+  }
+}
+
+function previewKey(trackId: number): string {
+  return `forhandsvisning/${trackId}`;
+}
+
+async function readStoredPreview(trackId: number): Promise<StoredPreview | null> {
+  try {
+    const object = await storage.get(previewKey(trackId));
+    if (!object) return null;
+    const parsed = JSON.parse(await object.text()) as { url?: unknown; at?: unknown };
+    if (typeof parsed.url !== "string" || !APPLE_PREVIEW.test(parsed.url)) return null;
+    if (typeof parsed.at !== "number" || !Number.isFinite(parsed.at)) return null;
+    return { url: parsed.url, at: parsed.at };
+  } catch {
+    return null;
+  }
+}
+
+async function writeStoredPreview(trackId: number, preview: StoredPreview): Promise<void> {
+  try {
+    await storage.put(previewKey(trackId), JSON.stringify(preview), {
+      httpMetadata: { contentType: "application/json" },
+    });
+  } catch (error) {
+    console.warn(`Klarte ikke å lagre forhåndsvisningen for spor ${trackId}: ${String(error)}`);
   }
 }
 
