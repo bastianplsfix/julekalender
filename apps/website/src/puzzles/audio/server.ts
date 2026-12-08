@@ -46,10 +46,35 @@ async function applePreview(trackId: number): Promise<string | null> {
 
 type Lookup = { url: string } | { url: null; reason: string; retry: boolean };
 
+/**
+ * Butikker vi spør når Norge har sporet, men ingen forhåndsvisning.
+ * Apple utelater `previewUrl` for enkelte spor i `country=no` når kallet ikke
+ * kommer fra et vanlig norsk nett. Den samme fila ligger ute i andre butikker.
+ */
+const FALLBACK_COUNTRIES = ["us", "dk", "ee"];
+
 async function lookupPreview(trackId: number): Promise<Lookup> {
+  const primary = await lookupCountry(trackId, "no");
+  if (primary.url !== null || primary.reason !== "ingen previewUrl") return primary;
+
+  let retryable: Lookup | null = null;
+  for (const country of FALLBACK_COUNTRIES) {
+    const result = await lookupCountry(trackId, country);
+    if (result.url !== null) {
+      console.warn(
+        `iTunes-oppslag for spor ${trackId} manglet forhåndsvisning i no, bruker ${country}`,
+      );
+      return result;
+    }
+    if (result.retry) retryable = result;
+  }
+  return retryable ?? primary;
+}
+
+async function lookupCountry(trackId: number, country: string): Promise<Lookup> {
   let response: Response;
   try {
-    response = await fetch(`https://itunes.apple.com/lookup?id=${trackId}&country=no`, {
+    response = await fetch(`https://itunes.apple.com/lookup?id=${trackId}&country=${country}`, {
       // Workers sender ingen User-Agent selv, og Apple avviser oftere anonyme kall.
       headers: { "user-agent": "julekalender/1.0", accept: "application/json" },
     });
@@ -76,9 +101,14 @@ async function lookupPreview(trackId: number): Promise<Lookup> {
   if (url) return { url };
   // Et tomt svar kan være Apple som struper, så det er verdt ett forsøk til.
   const empty = !body?.results?.length;
+  const listed = body?.results?.some((item) => typeof item.previewUrl === "string") ?? false;
   return {
     url: null,
-    reason: empty ? "ingen treff" : "ingen gyldig previewUrl i svaret",
+    reason: empty
+      ? "ingen treff"
+      : listed
+        ? "ingen gyldig previewUrl i svaret"
+        : "ingen previewUrl",
     retry: empty,
   };
 }
