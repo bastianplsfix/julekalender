@@ -10,7 +10,7 @@ const all: { name: string; content: DoorContent }[] = doors().flatMap((door) => 
 });
 
 describe("innhold", () => {
-  it("har en bildegåte i luke 1 og 7, Connections i luke 2, 16 og 23, et spørsmål i luke 3, en lydgåte i luke 4, 8 og 21 og stedsgåter i luke 9", () => {
+  it("har en bildegåte i luke 1 og 7, Connections i luke 2, 10 og 23, et spørsmål i luke 3, en lydgåte i luke 4, 8, 11 og 21 og stedsgåter i luke 9", () => {
     expect(doorContent(1)?.type).toBe("frames");
     expect(doorContent(2)?.type).toBe("connections");
     expect(doorContent(3)?.type).toBe("question");
@@ -18,7 +18,8 @@ describe("innhold", () => {
     expect(doorContent(7)?.type).toBe("frames");
     expect(doorContent(8)?.type).toBe("audio");
     expect(doorContent(9)?.type).toBe("riddles");
-    expect(doorContent(16)?.type).toBe("connections");
+    expect(doorContent(10)?.type).toBe("connections");
+    expect(doorContent(11)?.type).toBe("audio");
     expect(doorContent(21)?.type).toBe("audio");
     expect(doorContent(23)?.type).toBe("connections");
   });
