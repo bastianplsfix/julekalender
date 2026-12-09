@@ -125,8 +125,8 @@ describe("gjett-API-et", () => {
   });
 
   it("gir 404 for luker uten oppgave", async () => {
-    at("2026-12-10T10:00");
-    const result = await guess("10", { guess: "noe", last: true });
+    at("2026-12-11T10:00");
+    const result = await guess("11", { guess: "noe", last: true });
     expect((result as Response).status).toBe(404);
   });
 
