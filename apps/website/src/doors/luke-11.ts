@@ -1,28 +1,54 @@
-import type { AudioContent } from "../puzzles/audio/types";
+import type { ConnectionsContent } from "../puzzles/connections/types";
 
-// Forhåndsvisningen strømmes fra Apple Music. Fila lagres ikke hos oss.
 export default {
-  type: "audio",
-  title: "Hva hører du?",
-  intro: "Hvert feil svar gir deg et lengre klipp.",
-  preview: {
-    trackId: 1585711792,
-    start: 14,
-    lengths: [1, 2, 4, 7, 11, 16],
-    listen: "https://music.apple.com/no/album/bald-men-anthem/1585711505?i=1585711792",
-  },
+  type: "connections",
+  title: "Connections",
+  intro: "Finn fire grupper med fire ord som hører sammen",
+  words: [
+    "ULVØYA",
+    "NUSA",
+    "LJAN",
+    "SENEGAL",
+    "HAALAND",
+    "BEKKELAGET",
+    "ØDEGAARD",
+    "IRAK",
+    "MUNKERUD",
+    "LAMBERTSETER",
+    "BRASIL",
+    "SCHJELDERUP",
+    "ELFENBENSKYSTEN",
+    "ORMØYA",
+    "BERG",
+    "SIMENSBRÅTEN",
+  ],
   notes: [
-    "Du har seks forsøk.",
-    "Står du fast, kan du la feltet stå tomt og hoppe over for å høre mer.",
+    "Gruppene går fra lett (gul) til vanskelig (lilla).",
+    "Pass på: noen ord passer tilsynelatende i flere grupper!",
+    "Fasit henges opp på slutten av dagen.",
   ],
   answer: {
-    title: "Bald Men Anthem",
-    accept: [
-      "Bien Bald Men Anthem",
-      "Bien - Bald Men Anthem",
-      "Bien Aaron Rimbui Bald Men Anthem",
-      "Bien & Aaron Rimbui - Bald Men Anthem",
-      "Aaron Rimbui Bien-Aimé Baraza Bald Men Anthem",
+    groups: [
+      {
+        color: "yellow",
+        title: "Lag Norge slo i VM 2026",
+        words: ["IRAK", "SENEGAL", "ELFENBENSKYSTEN", "BRASIL"],
+      },
+      {
+        color: "green",
+        title: "Norske VM-spillere",
+        words: ["ØDEGAARD", "NUSA", "BERG", "SCHJELDERUP"],
+      },
+      {
+        color: "blue",
+        title: "Strøk i bydel Nordstrand",
+        words: ["LJAN", "SIMENSBRÅTEN", "MUNKERUD", "BEKKELAGET"],
+      },
+      {
+        color: "purple",
+        title: "Skjuler et dyr",
+        words: ["ULVØYA", "ORMØYA", "LAMBERTSETER", "HAALAND"],
+      },
     ],
   },
-} satisfies AudioContent;
+} satisfies ConnectionsContent;
