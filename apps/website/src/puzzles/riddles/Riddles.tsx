@@ -218,7 +218,7 @@ function RiddleItem({
     <li className="riddle" data-result={solved ? "correct" : failed ? "wrong" : undefined}>
       <p className="riddle-text">
         <span className="riddle-number">{index + 1}</span>
-        {text}
+        <span className={hasEmoji(text) ? "riddle-emoji" : undefined}>{text}</span>
       </p>
 
       {solved !== null ? (
@@ -268,6 +268,10 @@ function RiddleItem({
       )}
     </li>
   );
+}
+
+function hasEmoji(text: string): boolean {
+  return /\p{Extended_Pictographic}/u.test(text);
 }
 
 function strings(value: unknown): string[] {

@@ -5,6 +5,7 @@ import { loader as doorLoader } from "../pages/luke/[dag].server";
 import type { Props as DoorProps } from "../pages/luke/[dag].server";
 import { POST as guessHandler } from "../routes/api/luke/[dag]/gjett";
 import luke01 from "../src/doors/luke-01";
+import luke14 from "../src/doors/luke-14";
 import luke03 from "../src/doors/luke-03";
 import luke07 from "../src/doors/luke-07";
 import luke04 from "../src/doors/luke-04";
@@ -76,6 +77,23 @@ describe("lukesiden", () => {
     expect(JSON.stringify(result)).not.toMatch(/Hammerfest|Magerøy|Bardufoss/);
   });
 
+  it("sender rebusen i luke 14 uten svarene", async () => {
+    at("2026-12-14T10:00");
+    const result = await loadDoor("14");
+    expect(result).toMatchObject({
+      status: "open",
+      attemptLimit: null,
+      puzzle: {
+        type: "riddles",
+        title: "Emoji-rebus",
+        riddles: luke14.riddles.map((riddle) => riddle.text),
+        answer: null,
+      },
+    });
+    const page = JSON.stringify(result);
+    for (const riddle of luke14.riddles) expect(page).not.toContain(riddle.answer.title);
+  });
+
   it("gir 404 for dager uten luke", async () => {
     at("2026-12-24T12:00");
     for (const dag of ["5", "24", "0", "abc", "01x"]) {
@@ -125,8 +143,8 @@ describe("gjett-API-et", () => {
   });
 
   it("gir 404 for luker uten oppgave", async () => {
-    at("2026-12-14T10:00");
-    const result = await guess("14", { guess: "noe", last: true });
+    at("2026-12-15T10:00");
+    const result = await guess("15", { guess: "noe", last: true });
     expect((result as Response).status).toBe(404);
   });
 
