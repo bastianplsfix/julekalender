@@ -14,8 +14,8 @@ import luke09 from "./luke-09";
 import luke10 from "./luke-10";
 import luke11 from "./luke-11";
 import luke14 from "./luke-14";
+import luke15 from "./luke-15";
 import luke21 from "./luke-21";
-import luke23 from "./luke-23";
 
 const content: Partial<Record<number, DoorContent>> = {
   1: luke01,
@@ -28,8 +28,8 @@ const content: Partial<Record<number, DoorContent>> = {
   10: luke10,
   11: luke11,
   14: luke14,
+  15: luke15,
   21: luke21,
-  23: luke23,
 };
 
 export function doorContent(day: number): DoorContent | undefined {
