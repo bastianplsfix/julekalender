@@ -19,6 +19,7 @@ import luke16 from "./luke-16";
 import luke17 from "./luke-17";
 import luke18 from "./luke-18";
 import luke21 from "./luke-21";
+import luke22 from "./luke-22";
 import luke23 from "./luke-23";
 
 const content: Partial<Record<number, DoorContent>> = {
@@ -37,6 +38,7 @@ const content: Partial<Record<number, DoorContent>> = {
   17: luke17,
   18: luke18,
   21: luke21,
+  22: luke22,
   23: luke23,
 };
 
